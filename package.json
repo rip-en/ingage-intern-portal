@@ -1,0 +1,9 @@
+{
+  "name": "ingage-intern-portal",
+  "private": true,
+  "type": "module",
+  "description": "INGAGE Intern Portal with Clerk sign-in",
+  "dependencies": {
+    "@clerk/backend": "^3.33.1"
+  }
+}

@@ -1,0 +1,48 @@
+rules_version = '2';
+// Firestore security rules for the INGAGE Intern Portal (used when
+// dataBackend is 'firestore'). Firebase user ids are Clerk user ids, through
+// Clerk's Firebase integration.
+//
+// Create these documents once in the Firebase console before going live:
+//   config/owners    { uids: ["<owner's Clerk user id>"] }
+//   config/admins    { uids: [] }
+//   config/approved  { uids: [] }
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function ids(name) { return get(/databases/$(database)/documents/config/$(name)).data.uids; }
+    function isOwner() { return signedIn() && me() in ids('owners'); }
+    function isAdmin() { return isOwner() || (signedIn() && me() in ids('admins')); }
+    function approved() { return isAdmin() || (signedIn() && me() in ids('approved')); }
+
+    // Join page text: anyone signed in can read it.
+    match /public/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+
+    // Owners, admins and approved lists.
+    match /config/owners { allow read: if signedIn(); allow write: if isOwner(); }
+    match /config/admins { allow read: if signedIn(); allow write: if isOwner(); }
+    match /config/approved { allow read: if signedIn(); allow write: if isAdmin(); }
+
+    // Access requests: people write their own while waiting; admins decide.
+    match /requests/{uid} {
+      allow read: if isAdmin() || me() == uid;
+      allow create, update: if (me() == uid && request.resource.data.status == 'pending') || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /profiles/{uid} { allow read: if approved(); allow write: if (me() == uid && approved()) || isOwner(); }
+    match /members/{uid} { allow read: if approved(); allow write: if isAdmin(); }
+    match /shifts/{uid} { allow read: if approved(); allow write: if (me() == uid && approved()) || isAdmin(); }
+    match /help/{uid} { allow read: if me() == uid || isAdmin(); allow write: if (me() == uid && approved()) || isAdmin(); }
+    match /sanctions/{uid} { allow read: if me() == uid || isAdmin(); allow write: if isAdmin(); }
+    match /settings/{id} { allow read: if approved(); allow write: if isAdmin(); }
+
+    match /tasks/{id} { allow read, write: if approved(); }
+    match /claims/{id} { allow read, write: if approved(); }
+    match /comments/{id} { allow read, write: if approved(); }
+
+    // Private per-person state (level-up and notification read markers).
+    match /data/users/{uid}/{rest=**} { allow read, write: if me() == uid; }
+  }
+}

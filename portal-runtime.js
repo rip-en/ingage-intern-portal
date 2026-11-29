@@ -1,0 +1,225 @@
+/*
+ * INGAGE Intern Portal: self-hosted runtime.
+ *
+ * index.html was written for Claude's artifact runtime and calls
+ * claude.use("db" | "user" | "sample"). This file provides those same three
+ * services outside Claude:
+ *   user   -> Clerk (Google, email, Discord sign-in)
+ *   db     -> a data adapter: "local" (browser only, for trying it out) or
+ *             "firestore" (Firebase, signed in through Clerk's Firebase integration)
+ *   sample -> the Kola chat, through your own /api/kola endpoint
+ *
+ * Settings live in config.js. To use another database, write an adapter with
+ * the same shape as localAdapter() below and add it to ADAPTERS.
+ */
+(function () {
+  'use strict';
+  const CFG = window.PORTAL_CONFIG || {};
+  const RT = (window.PORTAL_RUNTIME = { me: null, signOut: () => {} });
+
+  /* ---------------- Clerk ---------------- */
+  function frontendApi(pk) {
+    try { return atob(String(pk).split('_')[2]).replace(/\$$/, ''); } catch { return ''; }
+  }
+  function loadScript(src, attrs) {
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true; s.crossOrigin = 'anonymous';
+      Object.entries(attrs || {}).forEach(([k, v]) => s.setAttribute(k, v));
+      s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src));
+      document.head.appendChild(s);
+    });
+  }
+  let resolveSignedIn;
+  const signedIn = new Promise((r) => (resolveSignedIn = r));
+  const clerkReady = (async () => {
+    const pk = CFG.clerkPublishableKey;
+    if (!pk) throw new Error('Set clerkPublishableKey in config.js');
+    const host = frontendApi(pk);
+    // Clerk Protect requires ClerkJS 6.42.3+; UI bundle is required for prebuilt modals.
+    await loadScript(`https://${host}/npm/@clerk/ui@1/dist/ui.browser.js`);
+    await loadScript(`https://${host}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`, { 'data-clerk-publishable-key': pk });
+    await window.Clerk.load({
+      ui: { ClerkUI: window.__internal_ClerkUICtor },
+      appearance: { variables: { colorPrimary: '#cc00ff' } },
+    });
+    const onUser = () => {
+      const u = window.Clerk.user;
+      if (!u) return;
+      const discord = (u.externalAccounts || []).find((a) => /discord/i.test(a.provider || ''));
+      RT.me = {
+        id: u.id,
+        name: u.fullName || u.username || discord?.username || '',
+        email: u.primaryEmailAddress?.emailAddress || '',
+        discord: discord?.username || '',
+        imageUrl: u.imageUrl || '',
+      };
+      RT.signOut = () => window.Clerk.signOut().then(() => location.reload());
+      resolveSignedIn(u);
+    };
+    window.Clerk.addListener(onUser);
+    onUser();
+    return window.Clerk;
+  })();
+  clerkReady.catch((e) => console.error('[portal] Clerk failed to load:', e));
+
+  // The home screen's Enter button opens Clerk's sign-in when nobody is signed in.
+  document.addEventListener('click', async (e) => {
+    const el = e.target.closest && e.target.closest('[data-act="enter"]');
+    if (!el || (window.Clerk && window.Clerk.user)) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    try { (await clerkReady).openSignIn({}); } catch { alert('Sign-in is not available. Check config.js.'); }
+  }, true);
+  // After signing in, carry on past the home screen automatically.
+  signedIn.then(() => setTimeout(() => {
+    const home = document.getElementById('home');
+    if (home && !home.hidden) document.querySelector('[data-act="enter"]')?.click();
+  }, 300));
+
+  /* ---------------- data adapters ---------------- */
+  const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+  const segs = (p) => String(p).split('/').filter(Boolean);
+  function deepMerge(a, b) {
+    const out = { ...(a || {}) };
+    for (const [k, v] of Object.entries(b || {})) {
+      out[k] = v && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k]) ? deepMerge(out[k], v) : v;
+    }
+    return out;
+  }
+  const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+  // Browser-only store (localStorage). Each person sees only their own browser's
+  // data, so this is for trying the portal out, not for a real team.
+  function localAdapter() {
+    const KEY = 'ingage_portal_db';
+    let store = {};
+    try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+    const subs = new Set();
+    const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+    const notify = () => subs.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+    addEventListener('storage', (e) => { if (e.key === KEY) { try { store = JSON.parse(e.newValue || '{}'); } catch {} notify(); } });
+    const meta = { fromCache: false, hasPendingWrites: false };
+    const snap = (path) => ({ id: segs(path).pop(), exists: path in store, data: () => clone(store[path]), metadata: meta });
+    const OPS = {
+      '==': (a, b) => a === b, '!=': (a, b) => a !== b, '<': (a, b) => a < b, '<=': (a, b) => a <= b,
+      '>': (a, b) => a > b, '>=': (a, b) => a >= b, in: (a, b) => b.includes(a), 'not-in': (a, b) => !b.includes(a),
+      'array-contains': (a, b) => Array.isArray(a) && a.includes(b),
+    };
+    function query(path, filters = [], order = null, lim = 0) {
+      const run = () => {
+        const n = segs(path).length + 1;
+        let docs = Object.keys(store).filter((k) => k.startsWith(path + '/') && segs(k).length === n).sort().map(snap);
+        for (const [f, op, v] of filters) docs = docs.filter((d) => OPS[op] && OPS[op](d.data()[f], v));
+        if (order) docs.sort((x, y) => { const a = x.data()[order[0]], b = y.data()[order[0]]; return (a > b ? 1 : a < b ? -1 : 0) * (order[1] === 'desc' ? -1 : 1); });
+        if (lim) docs = docs.slice(0, lim);
+        return { docs, size: docs.length, empty: !docs.length, metadata: meta, docChanges: () => [] };
+      };
+      return {
+        where: (f, op, v) => query(path, [...filters, [f, op, v]], order, lim),
+        orderBy: (f, dir) => query(path, filters, [f, dir || 'asc'], lim),
+        limit: (n) => query(path, filters, order, n),
+        get: async () => run(),
+        onSnapshot(next) { const f = () => next(run()); subs.add(f); setTimeout(f, 0); return () => subs.delete(f); },
+      };
+    }
+    function doc(path) {
+      return {
+        id: segs(path).pop(), path,
+        get: async () => snap(path),
+        set: async (d) => { store[path] = clone(d); persist(); notify(); },
+        update: async (d) => { if (!(path in store)) throw { code: 'invalid_argument', message: 'No document at ' + path }; store[path] = deepMerge(store[path], clone(d)); persist(); notify(); },
+        delete: async () => { delete store[path]; persist(); notify(); },
+        onSnapshot(next) { const f = () => next(snap(path)); subs.add(f); setTimeout(f, 0); return () => subs.delete(f); },
+        collection: (p) => collection(path + '/' + p),
+      };
+    }
+    function collection(path) {
+      return Object.assign(query(path), {
+        path,
+        doc: (id) => doc(path + '/' + (id || rid())),
+        add: async (d) => { const r = doc(path + '/' + rid()); await r.set(d); return r; },
+      });
+    }
+    return { doc, collection };
+  }
+
+  // Firebase Firestore. Its compat API already matches what index.html expects
+  // (doc, collection, onSnapshot, set, update, add, where, orderBy, limit).
+  // Sign-in uses Clerk's Firebase integration: turn it on in the Clerk dashboard.
+  async function firestoreAdapter() {
+    const v = '10.12.2';
+    await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
+    await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`);
+    await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`);
+    const fb = window.firebase;
+    if (!fb.apps.length) fb.initializeApp(CFG.firebase);
+    const token = await window.Clerk.session.getToken({ template: 'integration_firebase' });
+    await fb.auth().signInWithCustomToken(token);
+    const fs = fb.firestore();
+    const wrap = (fn) => (...a) => fn(...a).catch((e) => { throw { code: e.code === 'permission-denied' ? 'invalid_argument' : 'unavailable', message: e.message }; });
+    const doc = (p) => { const r = fs.doc(p); return Object.assign(Object.create(r), { id: r.id, path: r.path, get: () => r.get(), set: wrap((d) => r.set(d)), update: wrap((d) => r.update(d)), delete: wrap(() => r.delete()), onSnapshot: (n, e) => r.onSnapshot(n, e), collection: (c) => collection(p + '/' + c) }); };
+    const collection = (p) => { const c = fs.collection(p); return Object.assign(Object.create(c), { path: p, doc: (id) => doc(p + '/' + (id || c.doc().id)), add: wrap(async (d) => doc(p + '/' + (await c.add(d)).id)), where: (...a) => c.where(...a), orderBy: (...a) => c.orderBy(...a), limit: (n) => c.limit(n), get: () => c.get(), onSnapshot: (n, e) => c.onSnapshot(n, e) }); };
+    return { doc, collection };
+  }
+
+  const ADAPTERS = { local: async () => localAdapter(), firestore: firestoreAdapter };
+  const dbReady = (async () => {
+    await signedIn;
+    const make = ADAPTERS[CFG.dataBackend || 'local'];
+    if (!make) throw new Error('Unknown dataBackend in config.js: ' + CFG.dataBackend);
+    return make();
+  })();
+  dbReady.catch((e) => console.error('[portal] Database failed to start:', e));
+
+  /* ---------------- user ---------------- */
+  const ownerEmails = (CFG.ownerEmails || []).map((e) => String(e).toLowerCase());
+  const isOwner = async () => { await signedIn; return ownerEmails.includes((RT.me?.email || '').toLowerCase()); };
+  const userApi = {
+    id: async () => (await signedIn).id,
+    me: async () => ({ ...(RT.me || {}) }),
+    isOwner,
+    canEdit: async () => isOwner(),
+    async can(name) {
+      if (name !== 'data.write') return null;
+      if (await isOwner()) return true;
+      const db = await dbReady;
+      const uid = (await signedIn).id;
+      const [approved, admins] = await Promise.all([db.doc('config/approved').get(), db.doc('config/admins').get()]);
+      const list = (d) => (d.exists ? d.data().uids || [] : []);
+      return list(approved).includes(uid) || list(admins).includes(uid);
+    },
+    profiles: async (ids) => Object.fromEntries((ids || []).map((i) => [i, { name: '' }])),
+  };
+
+  /* ---------------- Kola (sample) ---------------- */
+  async function sample(input, opts = {}) {
+    const messages = typeof input === 'string' ? [{ role: 'user', content: input }] : input;
+    let r;
+    try {
+      const token = await window.Clerk.session.getToken();
+      r = await fetch(CFG.kolaEndpoint || '/api/kola', {
+        method: 'POST', signal: opts.signal,
+        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+        body: JSON.stringify({ messages }),
+      });
+    } catch (e) {
+      throw { code: e?.name === 'AbortError' ? 'cancelled' : 'upstream_error', message: String(e?.message || e) };
+    }
+    if (!r.ok) throw { code: r.status === 429 ? 'rate_limited' : r.status === 401 ? 'session_expired' : 'upstream_error', message: 'Kola endpoint returned ' + r.status };
+    const { text } = await r.json();
+    if (!text) throw { code: 'empty_completion', message: 'No reply' };
+    opts.onText && opts.onText({ text, delta: text });
+    return { text, truncated: false };
+  }
+  sample.json = async (input, opts) => JSON.parse((await sample(input, opts)).text);
+  sample.limits = async () => ({ maxPromptBytes: 262144 });
+
+  /* ---------------- claude.use shim ---------------- */
+  const services = {
+    db: () => dbReady.catch(() => null),
+    user: () => signedIn.then(() => userApi),
+    sample: () => (CFG.kolaEndpoint === false ? Promise.resolve(null) : Promise.resolve(sample)),
+  };
+  window.claude = { use: (name) => (services[name] ? services[name]() : Promise.resolve(null)) };
+})();
+
