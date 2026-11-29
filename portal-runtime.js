@@ -57,6 +57,8 @@
       window.Clerk = new window.Clerk(pk);
     }
     await window.Clerk.load({
+      // *.vercel.app auto-uses /__clerk; middleware.js proxies that to Clerk FAPI.
+      proxyUrl: `${location.origin}/__clerk`,
       ui: { ClerkUI: window.__internal_ClerkUICtor },
       appearance: { variables: { colorPrimary: '#cc00ff' } },
     });
