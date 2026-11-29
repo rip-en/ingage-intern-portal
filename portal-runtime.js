@@ -82,6 +82,18 @@
   })();
   clerkReady.catch((e) => console.error('[portal] Clerk failed to load:', e));
 
+  // Surface OAuth proxy failures (e.g. Google custom credentials misconfigured).
+  document.addEventListener('DOMContentLoaded', () => {
+    const err = new URLSearchParams(location.search).get('auth_error');
+    if (!err) return;
+    const msg =
+      err === 'authorization_invalid'
+        ? 'Google sign-in failed. In Clerk → Google SSO, paste the Client ID and Secret from YOUR Google Cloud OAuth client (not Clerk’s shared app), then Save.'
+        : 'Sign-in failed (' + err + '). Try email sign-in, or check Clerk Google SSO credentials.';
+    alert(msg);
+    history.replaceState({}, '', location.pathname + location.hash);
+  });
+
   // The home screen's Enter button opens Clerk's sign-in when nobody is signed in.
   document.addEventListener('click', async (e) => {
     const el = e.target.closest && e.target.closest('[data-act="enter"]');

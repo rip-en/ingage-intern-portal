@@ -58,9 +58,22 @@ export default async function middleware(request) {
   }
 
   const incoming = new URL(request.url);
+  const origin = publicOrigin(request, incoming);
+
+  // OAuth failed at Google→Clerk callback: don't leave users on raw JSON
+  // (Chrome shows that as chromewebdata + confusing extension errors).
+  if (
+    incoming.pathname === '/__clerk/v1/oauth_callback' &&
+    incoming.searchParams.get('err_code')
+  ) {
+    const err = incoming.searchParams.get('err_code');
+    const destHome = new URL('/', origin);
+    destHome.searchParams.set('auth_error', err);
+    return Response.redirect(destHome.toString(), 302);
+  }
+
   const path = incoming.pathname.replace(/^\/__clerk/, '') || '/';
   const dest = new URL(path + incoming.search, FAPI);
-  const origin = publicOrigin(request, incoming);
   const proxyUrl = `${origin}/__clerk`;
 
   const headers = new Headers();
@@ -111,7 +124,15 @@ export default async function middleware(request) {
   if (location) {
     try {
       const loc = new URL(location, FAPI);
-      if (loc.host === new URL(FAPI).host) {
+      // Failed OAuth callbacks redirect to err_code on FAPI — send users home instead.
+      if (
+        loc.pathname.replace(/\/$/, '') === '/v1/oauth_callback' &&
+        loc.searchParams.get('err_code')
+      ) {
+        const destHome = new URL('/', origin);
+        destHome.searchParams.set('auth_error', loc.searchParams.get('err_code'));
+        outHeaders.set('Location', destHome.toString());
+      } else if (loc.host === new URL(FAPI).host) {
         outHeaders.set('Location', `${proxyUrl}${loc.pathname}${loc.search}${loc.hash}`);
       }
     } catch {
