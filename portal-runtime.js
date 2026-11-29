@@ -29,15 +29,33 @@
       document.head.appendChild(s);
     });
   }
+  async function loadClerkBundles(pk) {
+    // Prefer public CDN — custom FAPI hosts (e.g. clerk.*.vercel.app) often don't proxy /npm.
+    const cdnUi = 'https://cdn.jsdelivr.net/npm/@clerk/ui@1.9.0/dist/ui.browser.js';
+    const cdnJs = 'https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6.48.1/dist/clerk.browser.js';
+    try {
+      await loadScript(cdnUi);
+      await loadScript(cdnJs, { 'data-clerk-publishable-key': pk });
+      return;
+    } catch (cdnErr) {
+      console.warn('[portal] CDN Clerk load failed, trying Frontend API host', cdnErr);
+      const host = frontendApi(pk);
+      if (!host) throw cdnErr;
+      await loadScript(`https://${host}/npm/@clerk/ui@1/dist/ui.browser.js`);
+      await loadScript(`https://${host}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`, { 'data-clerk-publishable-key': pk });
+    }
+  }
   let resolveSignedIn;
   const signedIn = new Promise((r) => (resolveSignedIn = r));
   const clerkReady = (async () => {
     const pk = CFG.clerkPublishableKey;
     if (!pk) throw new Error('Set clerkPublishableKey in config.js');
-    const host = frontendApi(pk);
     // Clerk Protect requires ClerkJS 6.42.3+; UI bundle is required for prebuilt modals.
-    await loadScript(`https://${host}/npm/@clerk/ui@1/dist/ui.browser.js`);
-    await loadScript(`https://${host}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`, { 'data-clerk-publishable-key': pk });
+    await loadClerkBundles(pk);
+    // CDN build may expose a constructor; FAPI build may already be an instance.
+    if (typeof window.Clerk === 'function' && typeof window.Clerk.load !== 'function') {
+      window.Clerk = new window.Clerk(pk);
+    }
     await window.Clerk.load({
       ui: { ClerkUI: window.__internal_ClerkUICtor },
       appearance: { variables: { colorPrimary: '#cc00ff' } },
