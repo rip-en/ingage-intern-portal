@@ -215,10 +215,21 @@
     }
 
     function watch(run, next, onErr) {
-      let alive = true, timer = 0;
-      const push = () => run().then((s) => { if (alive) next(s); }).catch((e) => { if (alive && onErr) onErr(e); });
+      let alive = true, timer = 0, failStreak = 0;
+      const push = () => run().then((s) => {
+        failStreak = 0;
+        if (alive) next(s);
+      }).catch((e) => {
+        failStreak += 1;
+        if (alive && onErr) onErr(e);
+        // Stop hammering the API on persistent auth failures
+        if (failStreak >= 2 && (e?.code === 'invalid_argument' || /401|sign in|jwt|token/i.test(e?.message || ''))) {
+          clearInterval(timer);
+          timer = 0;
+        }
+      });
       push();
-      timer = setInterval(push, 2500);
+      timer = setInterval(push, 4000);
       return () => { alive = false; clearInterval(timer); };
     }
 

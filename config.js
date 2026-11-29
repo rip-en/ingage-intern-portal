@@ -2,7 +2,7 @@
 window.PORTAL_CONFIG = {
   // From the Clerk dashboard > API keys. Turn on Google, Email and Discord under
   // User & Authentication > SSO connections / Email.
-  clerkPublishableKey: 'pk_test_ZGVjaWRpbmctbWlubm93LTUxOTEuY2xlcmsuYWNjb3VudHMuZGV2JA',
+  clerkPublishableKey: 'pk_live_Y2xlcmsuaW5nYWdlLWludGVybi1wb3J0YWwudmVyY2VsLmFwcCQ',
 
   // Whoever signs in with one of these emails is the portal owner (full admin,
   // approves access requests, can make other admins).
