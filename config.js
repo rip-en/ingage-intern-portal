@@ -26,6 +26,8 @@ window.PORTAL_CONFIG = {
   supabase: {
     url: 'https://cxirohonyuudtkjogger.supabase.co',
     publishableKey: 'sb_publishable_RpbY93CvwkC9QLibQ6SVXQ_2MCLPeMR',
+    // Same-origin Vercel API that verifies Clerk and proxies to Supabase.
+    functionUrl: '/api/portal-db',
   },
 
   // Kola chat endpoint (see api/kola.js). Set to false to hide the chat.

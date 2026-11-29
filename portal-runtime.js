@@ -166,8 +166,9 @@
   async function supabaseAdapter() {
     const url = (CFG.supabase && CFG.supabase.url) || '';
     const key = (CFG.supabase && (CFG.supabase.publishableKey || CFG.supabase.anonKey)) || '';
-    const fn = (CFG.supabase && CFG.supabase.functionUrl) || (url ? url.replace(/\/$/, '') + '/functions/v1/portal-db' : '');
-    if (!url || !key || !fn) throw new Error('Set supabase.url and supabase.publishableKey in config.js');
+    // Prefer same-origin Vercel proxy (resolves Clerk email + auth). Edge URL is fallback.
+    const fn = (CFG.supabase && CFG.supabase.functionUrl) || '/api/portal-db';
+    if (!url || !key) throw new Error('Set supabase.url and supabase.publishableKey in config.js');
     const meta = { fromCache: false, hasPendingWrites: false };
     const wrapErr = (status, msg) => {
       throw { code: status === 403 || status === 401 ? 'invalid_argument' : 'unavailable', message: msg || 'Supabase error' };
