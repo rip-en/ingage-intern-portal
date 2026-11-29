@@ -5,8 +5,7 @@
  * claude.use("db" | "user" | "sample"). This file provides those same three
  * services outside Claude:
  *   user   -> Clerk (Google, email, Discord sign-in)
- *   db     -> a data adapter: "local" (browser only, for trying it out) or
- *             "firestore" (Firebase, signed in through Clerk's Firebase integration)
+ *   db     -> a data adapter: "local", "firestore", or "supabase"
  *   sample -> the Kola chat, through your own /api/kola endpoint
  *
  * Settings live in config.js. To use another database, write an adapter with
@@ -162,7 +161,115 @@
     return { doc, collection };
   }
 
-  const ADAPTERS = { local: async () => localAdapter(), firestore: firestoreAdapter };
+  // Supabase Postgres document store via Edge Function (portal-db) that verifies
+  // Clerk JWTs and writes portal_docs with service role + path authz.
+  async function supabaseAdapter() {
+    const url = (CFG.supabase && CFG.supabase.url) || '';
+    const key = (CFG.supabase && (CFG.supabase.publishableKey || CFG.supabase.anonKey)) || '';
+    const fn = (CFG.supabase && CFG.supabase.functionUrl) || (url ? url.replace(/\/$/, '') + '/functions/v1/portal-db' : '');
+    if (!url || !key || !fn) throw new Error('Set supabase.url and supabase.publishableKey in config.js');
+    const meta = { fromCache: false, hasPendingWrites: false };
+    const wrapErr = (status, msg) => {
+      throw { code: status === 403 || status === 401 ? 'invalid_argument' : 'unavailable', message: msg || 'Supabase error' };
+    };
+    const rowSnap = (row) => ({
+      id: segs(row.path).pop(),
+      exists: true,
+      data: () => clone(row.data),
+      metadata: meta,
+    });
+    const missing = (path) => ({ id: segs(path).pop(), exists: false, data: () => undefined, metadata: meta });
+    const OPS = {
+      '==': (a, b) => a === b, '!=': (a, b) => a !== b, '<': (a, b) => a < b, '<=': (a, b) => a <= b,
+      '>': (a, b) => a > b, '>=': (a, b) => a >= b, in: (a, b) => b.includes(a), 'not-in': (a, b) => !b.includes(a),
+      'array-contains': (a, b) => Array.isArray(a) && a.includes(b),
+    };
+
+    async function call(body) {
+      const token = await window.Clerk.session?.getToken();
+      if (!token) wrapErr(401, 'Not signed in');
+      const r = await fetch(fn, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: 'Bearer ' + token,
+          apikey: key,
+        },
+        body: JSON.stringify(body),
+      });
+      const text = await r.text();
+      let json = {};
+      try { json = text ? JSON.parse(text) : {}; } catch { json = { error: text }; }
+      if (!r.ok) wrapErr(r.status, json.error || ('HTTP ' + r.status));
+      return json;
+    }
+
+    async function fetchDoc(path) {
+      const { row } = await call({ op: 'get', path });
+      return row ? rowSnap(row) : missing(path);
+    }
+    async function fetchChildren(path) {
+      const { rows } = await call({ op: 'list', path });
+      return (rows || []).sort((a, b) => a.path.localeCompare(b.path)).map(rowSnap);
+    }
+
+    function watch(run, next, onErr) {
+      let alive = true, timer = 0;
+      const push = () => run().then((s) => { if (alive) next(s); }).catch((e) => { if (alive && onErr) onErr(e); });
+      push();
+      timer = setInterval(push, 2500);
+      return () => { alive = false; clearInterval(timer); };
+    }
+
+    function query(path, filters = [], order = null, lim = 0) {
+      const run = async () => {
+        let docs = await fetchChildren(path);
+        for (const [f, op, v] of filters) docs = docs.filter((d) => OPS[op] && OPS[op](d.data()[f], v));
+        if (order) docs.sort((x, y) => { const a = x.data()[order[0]], b = y.data()[order[0]]; return (a > b ? 1 : a < b ? -1 : 0) * (order[1] === 'desc' ? -1 : 1); });
+        if (lim) docs = docs.slice(0, lim);
+        return { docs, size: docs.length, empty: !docs.length, metadata: meta, docChanges: () => [] };
+      };
+      return {
+        where: (f, op, v) => query(path, [...filters, [f, op, v]], order, lim),
+        orderBy: (f, dir) => query(path, filters, [f, dir || 'asc'], lim),
+        limit: (n) => query(path, filters, order, n),
+        get: () => run(),
+        onSnapshot(next, onErr) { return watch(run, next, onErr); },
+      };
+    }
+
+    function doc(path) {
+      return {
+        id: segs(path).pop(), path,
+        get: () => fetchDoc(path),
+        set: async (d) => { await call({ op: 'set', path, data: clone(d) }); },
+        update: async (d) => {
+          const cur = await fetchDoc(path);
+          if (!cur.exists) throw { code: 'invalid_argument', message: 'No document at ' + path };
+          await call({ op: 'update', path, data: clone(d) });
+        },
+        delete: async () => { await call({ op: 'delete', path }); },
+        onSnapshot(next, onErr) { return watch(() => fetchDoc(path), next, onErr); },
+        collection: (p) => collection(path + '/' + p),
+      };
+    }
+
+    function collection(path) {
+      return Object.assign(query(path), {
+        path,
+        doc: (id) => doc(path + '/' + (id || rid())),
+        add: async (d) => { const r = doc(path + '/' + rid()); await r.set(d); return r; },
+      });
+    }
+
+    return { doc, collection };
+  }
+
+  const ADAPTERS = {
+    local: async () => localAdapter(),
+    firestore: firestoreAdapter,
+    supabase: supabaseAdapter,
+  };
   const dbReady = (async () => {
     await signedIn;
     const make = ADAPTERS[CFG.dataBackend || 'local'];

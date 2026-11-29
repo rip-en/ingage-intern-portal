@@ -24,8 +24,9 @@ This is the INGAGE Intern Portal set up to run on your own hosting, with **Clerk
 
 ### 2. Choose the database (`dataBackend` in `config.js`)
 - **`local`**: data lives in each person's own browser. Only for trying the portal out on one machine; nothing is shared.
+- **`supabase`**: Supabase Postgres (shared team data). Fill in `supabase.url` and `supabase.publishableKey`. The app talks to the `portal-db` Edge Function, which verifies Clerk session tokens. Owner emails in `config.js` must match the emails seeded in that function / SQL.
 - **`firestore`**: Firebase Firestore. Create a Firebase project, enable Firestore, fill in `firebase` in `config.js`, turn on Clerk's **Firebase integration** (Clerk dashboard > Integrations), deploy `firestore.rules`, and create the three documents listed at the top of that file.
-- **Anything else** (Supabase, Postgres and so on): write an adapter in `portal-runtime.js` with the same shape as `localAdapter()`: `doc(path)` with `get, set, update, delete, onSnapshot`, and `collection(path)` with `doc, add, where, orderBy, limit, get, onSnapshot`. Paths alternate collection/document, like Firestore. The data model is in the table below.
+- **Anything else**: write an adapter in `portal-runtime.js` with the same shape as `localAdapter()`.
 
 ### 3. Owner
 Put the owner's sign-in email in `ownerEmails` in `config.js` (currently `ingagewithzenith@gmail.com`). The owner has full admin rights, approves access requests and can make other people admins in the Admin tab.

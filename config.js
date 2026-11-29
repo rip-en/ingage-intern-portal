@@ -11,8 +11,8 @@ window.PORTAL_CONFIG = {
   // Where the data is stored:
   //   'local'     = this browser only, for trying it out (nothing is shared between people)
   //   'firestore' = Firebase Firestore (fill in firebase below)
-  // Your developer can add another adapter in portal-runtime.js.
-  dataBackend: 'local',
+  //   'supabase'  = Supabase Postgres (fill in supabase below; Clerk third-party auth required)
+  dataBackend: 'supabase',
 
   // Only needed when dataBackend is 'firestore'. From Firebase console > Project settings.
   firebase: {
@@ -22,7 +22,12 @@ window.PORTAL_CONFIG = {
     appId: '',
   },
 
+  // Only needed when dataBackend is 'supabase'.
+  supabase: {
+    url: 'https://cxirohonyuudtkjogger.supabase.co',
+    publishableKey: 'sb_publishable_RpbY93CvwkC9QLibQ6SVXQ_2MCLPeMR',
+  },
+
   // Kola chat endpoint (see api/kola.js). Set to false to hide the chat.
   kolaEndpoint: false,
 };
-
