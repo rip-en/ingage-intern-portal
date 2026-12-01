@@ -42,6 +42,16 @@ service cloud.firestore {
     match /claims/{id} { allow read, write: if approved(); }
     match /comments/{id} { allow read, write: if approved(); }
 
+    // Shoutouts: any approved intern can post one as themselves. No EXP.
+    // settings/iotw (Intern of the Week overrides) uses settings/{id} above.
+    match /shoutouts/{id} {
+      allow read: if approved();
+      allow create: if approved()
+        && request.resource.data.from == me()
+        && request.resource.data.to != me();
+      allow delete: if isAdmin() || (approved() && resource.data.from == me());
+    }
+
     // Private per-person state (level-up and notification read markers).
     match /data/users/{uid}/{rest=**} { allow read, write: if me() == uid; }
   }

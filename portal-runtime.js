@@ -31,7 +31,9 @@
   }
   async function loadClerkBundles(pk) {
     // Prefer public CDN — custom FAPI hosts (e.g. clerk.*.vercel.app) often don't proxy /npm.
-    const cdnUi = 'https://cdn.jsdelivr.net/npm/@clerk/ui@1.9.0/dist/ui.browser.js';
+    // UI 1.33+ is required for openSignIn({ withSignUp: true }) OAuth transfers; 1.9 left new
+    // Google users stuck on external_account_not_found.
+    const cdnUi = 'https://cdn.jsdelivr.net/npm/@clerk/ui@1.46.0/dist/ui.browser.js';
     const cdnJs = 'https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6.48.1/dist/clerk.browser.js';
     try {
       await loadScript(cdnUi);
@@ -82,29 +84,107 @@
   })();
   clerkReady.catch((e) => console.error('[portal] Clerk failed to load:', e));
 
-  // Surface OAuth proxy failures (e.g. Google custom credentials misconfigured).
+  const authModalOpts = () => ({
+    withSignUp: true,
+    transferable: true,
+    fallbackRedirectUrl: location.origin + '/',
+    signUpFallbackRedirectUrl: location.origin + '/',
+  });
+
+  const AUTH_ERRORS = {
+    external_account_not_found: {
+      title: 'No account for that login yet',
+      body: 'That Google or Discord account isn’t linked to an INGAGE profile. Create an account with Sign up, or sign in with the email you already used.',
+    },
+    authorization_invalid: {
+      title: 'Google sign-in didn’t complete',
+      body: 'The Google connection rejected this request. Try Sign up, use email instead, or ask an admin to check Clerk → Google SSO credentials.',
+    },
+    identification_not_found: {
+      title: 'Account not found',
+      body: 'We couldn’t find a matching account. Use Sign up to create one, then come back through Sign in.',
+    },
+    sign_in_unavailable: {
+      title: 'Sign-in isn’t available',
+      body: 'Clerk didn’t load. Check your connection, reload the page, and try again.',
+    },
+    sign_up_unavailable: {
+      title: 'Sign-up isn’t available',
+      body: 'Clerk didn’t load. Check your connection, reload the page, and try again.',
+    },
+  };
+
+  function hideAuthError() {
+    const el = document.getElementById('autherr');
+    if (el) el.hidden = true;
+  }
+
+  function showAuthError(code) {
+    const panel = document.getElementById('autherr');
+    const home = document.getElementById('home');
+    if (!panel) return;
+    const info = AUTH_ERRORS[code] || {
+      title: 'Couldn’t finish sign-in',
+      body: 'Something went wrong while signing you in. Try Sign up if you’re new, or sign in with email.',
+    };
+    const title = document.getElementById('autherr-title');
+    const body = document.getElementById('autherr-body');
+    const codeEl = document.getElementById('autherr-code');
+    if (title) title.textContent = info.title;
+    if (body) body.textContent = info.body;
+    if (codeEl) {
+      codeEl.hidden = !code;
+      codeEl.textContent = code ? 'Error: ' + code : '';
+    }
+    if (home) home.hidden = true;
+    panel.hidden = false;
+  }
+
+  // Surface OAuth failures on a proper page (not a browser alert).
   document.addEventListener('DOMContentLoaded', () => {
     const err = new URLSearchParams(location.search).get('auth_error');
     if (!err) return;
-    const msg =
-      err === 'authorization_invalid'
-        ? 'Google sign-in failed. In Clerk → Google SSO, paste the Client ID and Secret from YOUR Google Cloud OAuth client (not Clerk’s shared app), then Save.'
-        : 'Sign-in failed (' + err + '). Try email sign-in, or check Clerk Google SSO credentials.';
-    alert(msg);
     history.replaceState({}, '', location.pathname + location.hash);
+    showAuthError(err);
   });
 
-  // The home screen's Enter button opens Clerk's sign-in when nobody is signed in.
+  // Home / error CTAs: Sign in (enter) and Sign up open Clerk when nobody is signed in.
   document.addEventListener('click', async (e) => {
-    const el = e.target.closest && e.target.closest('[data-act="enter"]');
-    if (!el || (window.Clerk && window.Clerk.user)) return;
-    e.stopImmediatePropagation(); e.preventDefault();
-    try { (await clerkReady).openSignIn({}); } catch { alert('Sign-in is not available. Check config.js.'); }
+    const el = e.target.closest && e.target.closest('[data-act="enter"], [data-act="signup"]');
+    if (!el) return;
+    const act = el.getAttribute('data-act');
+    if (act === 'signup') {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      hideAuthError();
+      try {
+        (await clerkReady).openSignUp(authModalOpts());
+      } catch {
+        showAuthError('sign_up_unavailable');
+      }
+      return;
+    }
+    if (window.Clerk && window.Clerk.user) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    hideAuthError();
+    try {
+      // withSignUp: new Google/Discord users must transfer into sign-up.
+      (await clerkReady).openSignIn(authModalOpts());
+    } catch {
+      showAuthError('sign_in_unavailable');
+    }
   }, true);
-  // After signing in, carry on past the home screen automatically.
+  // Stay on the home screen after sign-in so the activity feed stays visible.
+  // Enter opens the portal. The button label switches once a session exists.
   signedIn.then(() => setTimeout(() => {
-    const home = document.getElementById('home');
-    if (home && !home.hidden) document.querySelector('[data-act="enter"]')?.click();
+    hideAuthError();
+    const enter = document.querySelector('#enterbtn');
+    if (enter) enter.textContent = 'Enter';
+    const hint = document.getElementById('homehint');
+    if (hint) hint.textContent = 'Press Enter to open the portal.';
+    const signup = document.querySelector('#home [data-act="signup"]');
+    if (signup) signup.hidden = true;
   }, 300));
 
   /* ---------------- data adapters ---------------- */

@@ -60,9 +60,11 @@ Approved people are listed in `config/approved`, and admins in `config/admins`.
 | `config/admins`, `config/approved` | `uids: []` |
 | `settings/departments` | `list: [{id, name, color}]` |
 | `settings/presets` | `list: [{title, points}]` |
-| `tasks/<id>` | `kind: bounty / log / shift, title, desc, points, boost, depts, slots, due, closed` |
-| `claims/<id>` | `taskId, uid, status: claimed / submitted / approved, note, awarded, mult, awardedBy, awardedAt, reviewedAt, feedback` |
+| `tasks/<id>` | `kind: bounty / log / shift, title, desc, points, boost, depts, slots, due, closed, team` |
+| `claims/<id>` | `taskId, uid, status: claimed / submitted / approved, note, awarded, mult, awardedBy, awardedAt, reviewedAt, feedback`. Team bounties add `team: true, members: [uid]` and one shared claim |
 | `comments/<id>` | `taskId, uid, text, at` |
+| `shoutouts/<id>` | `from, to, text, at` (no EXP) |
+| `settings/iotw` | `weeks: { "<Monday date>": { uid, by, at } }` admin override for Intern of the Week |
 | `shifts/<uid>` | `list: [{id, date, start, end, note, clockIn, clockOut}]` |
 | `help/<uid>` | `tickets: [...]` |
 | `sanctions/<uid>` | `list: [{id, exp, cat, reason, by, at}]` (that intern and admins only) |
