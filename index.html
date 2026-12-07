@@ -624,7 +624,8 @@ function joinView(){
   ${(()=>{const r=S.myReq;if(r?.status==='declined')return`<p class="note">Your access request was declined. Contact the team if you think this is a mistake.</p>`;if(r)return`<p class="note" style="text-align:left"><b>Access requested.</b> An admin will review it soon. Reload this page once you’ve been approved.</p>`;return`<button class="enter" data-act="reqAccess" style="margin:4px 0 18px">Request access</button><p class="meta" style="margin:-8px 0 12px">Already an INGAGE intern? Request access and an admin will approve you.</p>`})()}
   <ol class="steps"><li><b>Apply to the programme.</b> ${url?'Use the Apply button to send your application.':'Ask the INGAGE team how to apply.'}</li><li><b>Get accepted</b> and tap <b>Request access</b> with this account.</li><li><b>Come back once approved.</b> Reload this page, press Enter and create your profile.</li></ol>
   ${url?`<a class="btn" style="text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Apply now</a>`:''}
-  ${j.contact?`<p class="meta" style="margin-top:18px">Questions? Contact <b>${esc(j.contact)}</b>.</p>`:''}</section>`;
+  ${j.contact?`<p class="meta" style="margin-top:18px">Questions? Contact <b>${esc(j.contact)}</b>.</p>`:''}
+  <button class="btn g" data-act="signOut" style="margin-top:22px">Sign out</button></section>`;
 }
 function admin(){
   const us=Object.keys(S.profiles).sort((a,b)=>nm(a).localeCompare(nm(b)));
