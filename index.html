@@ -17,7 +17,8 @@
 :root{color-scheme:dark;--bg:#09090b;--panel:#131317;--panel2:#1b1b21;--line:#2a2a32;--ink:#f5f5f7;--mute:#a1a1ad;--mag:#cc00ff;--mag2:#e27bff;--ok:#7dffb2;--warn:#ffcf5c;--gold:#ffc83d;--gold2:#ffe9a3}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+html{background:var(--bg);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
 h1,h2,h3,.disp{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
 h1{font-size:clamp(30px,4.4vw,44px)}h2{font-size:24px}h3{font-size:19px}
 p{margin:0}
@@ -25,7 +26,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--mag2);outline-offset:2px}
 a{color:var(--mag2)}
-.top{position:sticky;top:0;z-index:20;background:rgba(9,9,11,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;background:#09090b;border-bottom:1px solid var(--line)}
 .topin{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink)}
 .brand b{font:700 24px "Chakra Petch",sans-serif;letter-spacing:.02em;color:#fff}.brand b i{font-style:normal;color:#fff}
@@ -131,13 +132,15 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 .dh{font-size:14px;color:var(--mute);display:flex;gap:4px;align-items:baseline}.dh b{color:var(--ink)}.dh span{margin-left:auto;font-size:12.5px}
 .sh{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-left:3px solid #5b5b66;border-radius:10px;padding:8px 9px;color:inherit;width:100%}
 .sh.mine{border-left-color:var(--mag);background:#1c0524}
+.sh.ev{border-left-color:var(--gold);background:#221a05}
 .sh.live{box-shadow:0 0 0 1px var(--ok) inset}
-.sh .tm{font:700 14px "Chakra Petch",sans-serif;white-space:nowrap}
+.sh .tm{font:700 14px "Chakra Petch",sans-serif}
 .sh .who{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sh .who .av{width:22px;height:22px;font-size:10px;border-width:1px}
 .sh .nt{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
 .lv2{font-size:11.5px;font-weight:700;color:var(--ok)}
 .none{font-size:13px;color:#5d5d68}
 .addday{margin-top:auto;background:none;border:1px dashed var(--line);border-radius:9px;color:var(--mute);min-height:36px;font-size:13px;font-weight:600}
+.addday+.addday{margin-top:6px}
 .addday:hover{border-color:var(--mag);color:var(--ink)}
 @media(max-width:1000px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0}.day .sh{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px}.addday{margin-top:0}}
 @media(max-width:600px){.shtop{grid-template-columns:minmax(0,1fr)}}
@@ -160,7 +163,7 @@ input[type=time]{width:100%;background:var(--bg);border:1px solid var(--line);bo
 .madd{margin-left:auto;width:26px;height:26px;border-radius:7px;border:1px dashed var(--line);background:none;color:var(--mute);font-size:16px;line-height:1;opacity:0;transition:opacity .15s}
 .mc:hover .madd,.madd:focus-visible{opacity:1}
 .msh{display:block;width:100%;text-align:left;font-size:12px;background:var(--panel2);border:0;border-left:3px solid #5b5b66;border-radius:6px;padding:3px 6px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.msh.mine{border-left-color:var(--mag);background:#1c0524}.msh.live{box-shadow:inset 0 0 0 1px var(--ok)}
+.msh.mine{border-left-color:var(--mag);background:#1c0524}.msh.ev{border-left-color:var(--gold);background:#221a05}.msh.live{box-shadow:inset 0 0 0 1px var(--ok)}
 @media(hover:none){.madd{opacity:1}}
 @media(max-width:700px){.mhd{display:none}.mbody{grid-template-columns:minmax(0,1fr)}.mc{min-height:0;border-right:0;flex-direction:row;flex-wrap:wrap;align-items:center}.mc.out,.mc.emptyday:not(.today){display:none}.mdh{width:100%}.mwd{display:inline}.msh{width:auto;font-size:13px;padding:5px 8px}.madd{opacity:1}}
 /* clock + notifications */
@@ -279,9 +282,6 @@ select{width:100%;background:var(--bg);border:1px solid var(--line);border-radiu
 .toast[hidden]{display:none}
 .avpick{display:flex;gap:16px;align-items:center}
 .sample{font-size:13px;color:var(--mute);margin-top:6px}
-@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.card,.row{animation:pop .25s ease-out}
-@media(prefers-reduced-motion:reduce){.card,.row{animation:none}}
 @media(max-width:820px){.hero,.split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.brand span{display:none}nav{order:3;flex-basis:100%}.topin{gap:6px 12px}.me{margin-left:auto}.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
 </style>
@@ -435,7 +435,7 @@ function renderHomeFeed(){
   else if(S.readonly)body='<div class="meta">Activity shows once you have access.</div>';
   else if(!S.db||S.ready.size<NREADY)body='<div class="meta">Loading activity…</div>';
   else{const items=feedItems();body=items.length?items.map(i=>`<div class="fi ${i.pin?'pin':''}"><div class="tx">${esc(i.text)}</div><div class="meta">${i.pin?'This week':ago(i.t)}</div></div>`).join(''):'<div class="meta">Nothing on the board yet.</div>'}
-  el.innerHTML=`<h2>Activity</h2>${body}`;
+  setHTML(el,`<h2>Activity</h2>${body}`);
 }
 const isPhone=()=>matchMedia('(max-width:600px), (pointer:coarse)').matches;
 function drawCert(u){
@@ -481,23 +481,25 @@ function pent(st,max){
 /* ---------- views ---------- */
 const VIEWS=[['space','Profile'],['shifts','Shifts'],['board','Bounty board'],['people','Interns'],['review','Review',1],['admin','Admin',1]];
 function view(){const h=location.hash.slice(1);return VIEWS.some(v=>v[0]===h&&(!v[2]||isAdmin()))?h:'board'}
+function setHTML(el,html){if(!el||el._html===html)return;el._html=html;el.innerHTML=html}
 function renderNav(){
   const v=view(),pending=Object.values(S.claims).filter(c=>c.status==='submitted').length+(isAdmin()?allTickets().filter(t=>t.status==='open').length:0);
-  $('#nav').innerHTML=VIEWS.filter(x=>!x[2]||isAdmin()).map(([k,l])=>`<a href="#${k}" class="${v===k?'on':''}">${l}${k==='review'&&pending?`<span class="n">${pending}</span>`:''}</a>`).join('');
-  if(S.uid&&S.ready.size>=NREADY){const L=levelOf(statsFor(S.uid).xp);$('#mebtn').innerHTML=`<span class="mexp">${lvBadge(S.uid)}<span class="xp"><b style="width:${L.pct}%"></b></span></span>${av(S.uid)}`}else $('#mebtn').innerHTML=S.uid?av(S.uid):'';
+  setHTML($('#nav'),VIEWS.filter(x=>!x[2]||isAdmin()).map(([k,l])=>`<a href="#${k}" class="${v===k?'on':''}">${l}${k==='review'&&pending?`<span class="n">${pending}</span>`:''}</a>`).join(''));
+  const L=S.uid&&S.ready.size>=NREADY?levelOf(statsFor(S.uid).xp):null;
+  setHTML($('#mebtn'),L?`<span class="mexp">${lvBadge(S.uid)}<span class="xp"><b style="width:${L.pct}%"></b></span></span>${av(S.uid)}`:S.uid?av(S.uid):'');
 }
 let rq;function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;draw()})}
 function draw(){
   if(!S.db)return;
   renderHomeFeed();
-  if(S.readonly){$('#nav').innerHTML='';$('#mebtn').innerHTML='';$('#kfab').hidden=true;if(S.modal)closeModal(true);$('#main').innerHTML=joinView();return}
+  if(S.readonly){setHTML($('#nav'),'');setHTML($('#mebtn'),'');$('#kfab').hidden=true;if(S.modal)closeModal(true);setHTML($('#main'),joinView());return}
   renderNav();
   const m=$('#main');
-  if(S.ready.size<NREADY){m.innerHTML=`<div class="gate"><div><h2>${S.slow?'Still connecting…':'Loading the portal…'}</h2><p>${S.slow?'The portal’s data can’t be reached yet. Check your connection; it will load by itself once it can.':'Fetching bounties and profiles.'}</p></div></div>`;return}
+  if(S.ready.size<NREADY){setHTML(m,`<div class="gate"><div><h2>${S.slow?'Still connecting…':'Loading the portal…'}</h2><p>${S.slow?'The portal’s data can’t be reached yet. Check your connection; it will load by itself once it can.':'Fetching bounties and profiles.'}</p></div></div>`);return}
   if(!prof(S.uid)&&S.modal?.type!=='profile'&&!homeOn()){openModal({type:'profile',first:true})}
   const v=view();
-  if(S.folio&&prof(S.folio)&&(S.folio===S.uid||isAdmin()))m.innerHTML=portfolioPage(S.folio);
-  else m.innerHTML=v==='board'?board():v==='shifts'?shiftsView():v==='space'?personPage(S.uid,true):v==='people'?(S.viewing&&prof(S.viewing)?personPage(S.viewing,false):people()):v==='review'?review():admin();
+  const html=S.folio&&prof(S.folio)&&(S.folio===S.uid||isAdmin())?portfolioPage(S.folio):v==='board'?board():v==='shifts'?shiftsView():v==='space'?personPage(S.uid,true):v==='people'?(S.viewing&&prof(S.viewing)?personPage(S.viewing,false):people()):v==='review'?review():admin();
+  setHTML(m,html);
   refreshModal();
   checkLevel();
   renderFab();renderKola();renderBell();
@@ -544,6 +546,7 @@ function personPage(u,own){
   const grp=s=>cs.filter(c=>c.status===s);
   const rowFor=c=>{const t=S.tasks[c.taskId];if(!t)return'';const nc=commentsOf(t.id).length;
     let a='';if(own&&c.status==='claimed')a=`<button class="btn p s" data-act="submit" data-id="${esc(c.id)}">${c.team?'Submit for the team':'Submit for review'}</button><button class="btn g s" data-act="drop" data-id="${esc(c.id)}">${c.team?'Leave team':'Drop'}</button>`;
+    else if(own&&c.status==='submitted')a=`<button class="btn g s" data-act="withdraw" data-id="${esc(c.id)}">Withdraw</button>`;
     const kind=t.kind==='log'?'Logged task':t.kind==='shift'?'Shift':c.team?'Team bounty':'Bounty';
     const teamMeta=c.team?` · Team: ${claimMembers(c).map(nm).map(esc).join(', ')}`:'';
     return`<div class="row"><div class="grow"><div class="t">${esc(t.title)} ${boostTag(t.boost)}</div><div class="meta">${kind}${teamMeta}${c.status==='approved'?` · +${sum(c.awarded)} pts · <span style="color:var(--gold)">+${fmt(xpFor(c.awarded,multOf(t,c)))} EXP${multOf(t,c)>1?` (x${multOf(t,c)})`:''}</span>`:''}${c.status==='approved'&&c.awardedBy==='kola'?' · Scored by Kola':''}${c.feedback?` · Feedback: ${esc(c.feedback)}`:''}</div></div>
@@ -692,13 +695,27 @@ function modalHTML(m){
    <div class="quick">${QUICK.map(q=>`<button class="chip" data-act="quick" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
    <label class="f" for="f_cm">Leave a comment of support</label><textarea id="f_cm" maxlength="500" style="min-height:70px"></textarea>
    <div class="acts"><button class="btn g" data-act="close">Close</button><button class="btn p" data-act="postComment">Post</button></div>`}
+  if(m.type==='event'){const x=m.id?(S.shifts[m.u]?.events||[]).find(y=>y.id===m.id)||{}:{date:m.date||isoDate(new Date()),start:'19:00',end:'21:00',title:''};const own=!m.id||m.u===S.uid;const can=own||isAdmin();
+   if(!can)return`<h2>${esc(x.title||'Event')}</h2><p class="sub">${x.date?esc(parseISO(x.date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))+' · ':''}${esc(eventWhen(x))}</p><p class="meta">Added by ${esc(nm(m.u))}</p>${x.note?`<div class="note">${esc(x.note)}</div>`:''}<div class="acts"><button class="btn p" data-act="close">Close</button></div>`;
+   const tz=x.tz?{zone:x.tz,short:x.tzName||x.tz}:tzInfo();const uk=tz.zone==='Europe/London'?'':ukClock();
+   return`<h2>${m.id?'Edit event':'Add an event'}</h2><p class="sub">Everyone sees this on the calendar. It doesn’t count as shift hours. Times are ${esc(tz.short)} (${esc(tz.zone)})${x.tz?'':', your local time zone'}.</p>
+   <label class="f" for="f_et">Title</label><input type="text" id="f_et" maxlength="80" value="${esc(x.title||'')}" placeholder="e.g. Weekly interns meeting">
+   <label class="f" for="f_sd">Date</label><input type="date" id="f_sd" value="${esc(x.date||'')}">
+   <label style="display:flex;gap:10px;align-items:center;margin-top:14px;font-size:14px"><input type="checkbox" id="f_ead" ${x.allDay?'checked':''} style="width:20px;height:20px"> All day</label>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="f" for="f_ss">Start (${esc(tz.short)})</label><input type="time" id="f_ss" step="60" value="${esc(x.start||'19:00')}"><button class="btn g s" data-act="stampShift" data-v="start" style="margin-top:8px">Use current time</button></div><div><label class="f" for="f_se">End (${esc(tz.short)})</label><input type="time" id="f_se" step="60" value="${esc(x.end||'21:00')}"><button class="btn g s" data-act="stampShift" data-v="end" style="margin-top:8px">Use current time</button></div></div>
+   <p class="sample" id="tznote">Tick all day for something without a start and end.${uk?` UK time now: ${esc(uk)}.`:' This device is already on UK time.'}</p>
+   <label class="f" for="f_sn">Details (optional)</label><input type="text" id="f_sn" maxlength="120" value="${esc(x.note||'')}" placeholder="e.g. Discord voice">
+   <label style="display:${m.id?'none':'flex'};gap:10px;align-items:center;margin-top:14px;font-size:14px"><input type="checkbox" id="f_srep" style="width:20px;height:20px"> Repeat weekly for the next 4 weeks</label>
+   <div class="acts">${m.id?'<button class="btn g" data-act="delEvent">Delete</button>':''}<button class="btn g" data-act="close">Cancel</button><button class="btn p" data-act="saveEvent">${m.id?'Save':'Add event'}</button></div>`}
   if(m.type==='shift'){const x=m.id?(S.shifts[m.u]?.list||[]).find(y=>y.id===m.id)||{}:{date:m.date||isoDate(new Date()),start:'19:00',end:'21:00'};const own=!m.id||m.u===S.uid;
-   if(!own)return`<h2>${esc(nm(m.u))}’s shift</h2><p class="sub">${esc(parseISO(x.date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}, ${esc(x.start)}–${esc(x.end)} (${fmtH(shiftHours(x))}h)</p>${x.note?`<div class="note">${esc(x.note)}</div>`:''}<div class="acts">${isAdmin()?'<button class="btn g" data-act="delShift">Remove shift</button>':''}<button class="btn p" data-act="close">Close</button></div>`;
+   if(!own)return`<h2>${esc(nm(m.u))}’s shift</h2><p class="sub">${esc(parseISO(x.date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}, ${esc(shiftClock(x))} (${fmtH(shiftHours(x))}h)</p>${x.note?`<div class="note">${esc(x.note)}</div>`:''}<div class="acts">${isAdmin()?'<button class="btn g" data-act="delShift">Remove shift</button>':''}<button class="btn p" data-act="close">Close</button></div>`;
    if(x.clockIn)return`<h2>Your shift</h2><p class="sub">${esc(shiftLabel(x))}</p><div class="note">Clocked in ${fmtClock(x.clockIn)}${x.clockOut?`, clocked out ${fmtClock(x.clockOut)}. +${SHIFT_EFFORT} Effort awarded.`:'. Still clocked in.'}</div><div class="acts"><button class="btn p" data-act="close">Close</button></div>`;
    if(m.type==='shift'&&m.pick)return'';
-   return`<h2>${m.id?'Edit shift':'Add a shift'}</h2><p class="sub">Shifts show on the team calendar for everyone.</p>
+   const tz=x.tz?{zone:x.tz,short:x.tzName||x.tz}:tzInfo();const uk=tz.zone==='Europe/London'?'':ukClock();
+   return`<h2>${m.id?'Edit shift':'Add a shift'}</h2><p class="sub">Shifts show on the team calendar for everyone. These times are ${esc(tz.short)} (${esc(tz.zone)})${x.tz?'':', your local time zone'}.</p>
    <label class="f" for="f_sd">Date</label><input type="date" id="f_sd" value="${esc(x.date)}">
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="f" for="f_ss">Start</label><input type="time" id="f_ss" step="900" value="${esc(x.start)}"></div><div><label class="f" for="f_se">End</label><input type="time" id="f_se" step="900" value="${esc(x.end)}"></div></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="f" for="f_ss">Start (${esc(tz.short)})</label><input type="time" id="f_ss" step="60" value="${esc(x.start)}"><button class="btn g s" data-act="stampShift" data-v="start" style="margin-top:8px">Start shift</button></div><div><label class="f" for="f_se">End (${esc(tz.short)})</label><input type="time" id="f_se" step="60" value="${esc(x.end)}"><button class="btn g s" data-act="stampShift" data-v="end" style="margin-top:8px">End shift</button></div></div>
+   <p class="sample" id="tznote">Start shift and End shift fill in the current time on this device.${uk?` UK time now: ${esc(uk)}.`:' This device is already on UK time.'}</p>
    <label class="f" for="f_sn">What you’ll work on (optional)</label><input type="text" id="f_sn" maxlength="80" value="${esc(x.note||'')}" placeholder="e.g. Shorts editing, Tekken weekly broadcast">
    <label style="display:${m.id?'none':'flex'};gap:10px;align-items:center;margin-top:14px;font-size:14px"><input type="checkbox" id="f_srep" style="width:20px;height:20px"> Repeat weekly for the next 4 weeks</label>
    <div class="acts">${m.id?'<button class="btn g" data-act="delShift">Delete</button>':''}<button class="btn g" data-act="close">Cancel</button><button class="btn p" data-act="saveShift">${m.id?'Save':'Add shift'}</button></div>`}
@@ -759,7 +776,7 @@ const KOLA_RULES=`You are Kola, the support agent inside the INGAGE Intern Porta
 
 How the portal works:
 - Bounty board: admins post bounty tasks. Some are open to everyone, some only to certain departments. An intern taps Take bounty, does the work, then submits it from Profile with notes or links. Each bounty shows its points and EXP and how many interns can take it.
-- Log a task (Profile): interns record work that wasn't a bounty. An admin or Kola's scheduled check scores it later.
+- Log a task (Profile): interns record work that wasn't a bounty. An admin or Kola's scheduled check scores it later. While it is still awaiting review, the intern can withdraw it from their Profile.
 - Points: every task is scored across five areas: Creativity, Effort, Organisation, Diligence and Impact. Total points are INGAGE Qualification Points (IQPs), which decide the certificate grade at the end (E, D, C, B, A, S, SS).
 - EXP and levels: each approved task gives 50 EXP plus 10 EXP per point. Levels go from 1 to 100. Level 1 to 2 needs 100 EXP and each level after needs 25 more than the one before. A gold bar shows progress and a Level up message appears when they rank up.
 - Grades: an intern's grade comes from their level. E at Level 15, D at 30, C at 45, B at 60, A at 75, S at 90, SS at 100. Below Level 15 there is no grade yet. Total EXP needed to reach a level is the sum of every level before it (Level 15 = 3,675 EXP, Level 30 = 13,050, Level 45 = 28,050, Level 60 = 48,675, Level 75 = 74,925, Level 90 = 106,800, Level 100 = 131,175).
@@ -769,7 +786,7 @@ How the portal works:
 - Sanctions: admins can deduct EXP as a sanction (for example inactivity or no shifts booked, a missed weekly meeting, poor performance on a task or a missed deadline). It lowers total EXP and can lower level and grade. The intern sees each sanction, its reason and amount in the Sanctions log at the bottom of their Profile, and gets a notification. Only that intern and admins can see it. Kola cannot remove or change sanctions; to dispute one, use Send to an admin.
 - Clock in and out: on the Shifts tab an intern taps Clock in, picks the shift they're starting (the closest one is pre-selected), and taps Clock out when they finish. Clocking out automatically awards 3 Effort points (80 EXP). They can only clock into a booked shift.
 - Notifications: the bell in the top bar shows a red count for new notifications: work approved or sent back, replies to help requests, a shift starting within 3 hours, a shift that has started without clocking in, a finished shift still clocked in, and a missed clock-in. Notifications only appear in the portal, not by email.
-- Shifts tab: a team calendar where interns add their shift times (date, start, end, what they'll work on), edit or delete their own, and can repeat a shift weekly. Every intern books at least 10 hours of shifts a week. Everyone can see who is on shift and each person's weekly hours.
+- Shifts tab: a team calendar where interns add their shift times (date, start, end, what they'll work on) in their own time zone. The zone is shown next to the times. Start shift and End shift fill in the current time on their device. They can edit or delete their own shifts, and can repeat a shift weekly. Every intern books at least 10 hours of shifts a week. Everyone can see who is on shift and each person's weekly hours. Anyone can also add an event (a meeting, broadcast or tournament). Events show on the same calendar, in the time zone they were saved in, and do not count as shift hours or clock-in.
 - Weekly interns meeting is Tuesdays at 9pm UK time.
 - Portfolio: from Profile, Portfolio opens a summary with level, grade, EXP, tasks, shift hours, skill bars, highlights, badges and shoutouts. Copy LinkedIn summary copies a paragraph. Download certificate saves a branded image. On a phone the image is shown on the page so it can be saved with a long press. Admins can open any intern’s portfolio from their profile.
 - Shoutouts: Give a shoutout on the Interns tab or on someone’s profile. It shows on their profile and in the home feed, and they get a notification. Shoutouts do not give EXP.
@@ -831,19 +848,47 @@ const isoDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const parseISO=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
 const mins=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};
 const shiftHours=x=>Math.max(0,(mins(x.end)-mins(x.start))/60);
+function tzInfo(date=new Date()){
+  let zone='local';
+  try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||zone}catch{}
+  let short=zone;
+  try{short=new Intl.DateTimeFormat('en-GB',{timeZone:zone,timeZoneName:'shortOffset',hour:'2-digit',hourCycle:'h23'}).formatToParts(date).find(p=>p.type==='timeZoneName')?.value||zone}catch{}
+  return{zone,short};
+}
+function ukClock(date=new Date()){
+  try{const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'shortOffset'}).formatToParts(date);const g=t=>parts.find(p=>p.type===t)?.value||'';return`${g('hour')}:${g('minute')} ${g('timeZoneName')}`.trim()}catch{return''}
+}
+function zonedParts(date,timeZone){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(date);
+  const g=t=>parts.find(p=>p.type===t)?.value||'';
+  return{date:`${g('year')}-${g('month')}-${g('day')}`,mins:(+g('hour')||0)*60+(+g('minute')||0)};
+}
+function zonedToMs(dateStr,timeStr,timeZone){
+  const[y,mo,d]=dateStr.split('-').map(Number);const[h,mi]=String(timeStr||'0:0').split(':').map(Number);
+  const want=Date.UTC(y,mo-1,d,h||0,mi||0);let utc=want;
+  for(let i=0;i<3;i++){const p=zonedParts(new Date(utc),timeZone);const[py,pm,pd]=p.date.split('-').map(Number);const got=Date.UTC(py,pm-1,pd,Math.floor(p.mins/60),p.mins%60);const delta=got-want;if(!delta)break;utc-=delta}
+  return utc;
+}
+function shiftClock(x){return`${x.start}–${x.end}${x.tzName?' '+x.tzName:''}`}
 const fmtH=h=>(Math.round(h*10)/10).toString().replace(/\.0$/,'');
 function weekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return x}
 function weekDays(off){const s=weekStart(new Date());s.setDate(s.getDate()+off*7);return[...Array(7)].map((_,i)=>{const d=new Date(s);d.setDate(s.getDate()+i);return d})}
 function allShifts(){const out=[];for(const u in S.shifts)for(const x of (S.shifts[u].list||[]))out.push({...x,uid:u});return out}
+function allEvents(){const out=[];for(const u in S.shifts)for(const x of (S.shifts[u].events||[]))out.push({...x,uid:u});return out}
+function eventsOn(date){return allEvents().filter(x=>x.date===date).sort((a,b)=>(a.allDay?0:1)-(b.allDay?0:1)||mins(a.start)-mins(b.start))}
+function eventWhen(x){return x.allDay?'All day':shiftClock(x)}
+function eventBtn(x,month){const when=eventWhen(x);if(month)return`<button class="msh ev" data-act="event" data-u="${esc(x.uid)}" data-id="${esc(x.id)}" title="${esc(x.title)} · ${esc(when)} · ${esc(nm(x.uid))}${x.note?' · '+esc(x.note):''}"><b>${esc(x.allDay?'All day':x.start)}</b> ${esc(x.title)}</button>`;return`<button class="sh ev" data-act="event" data-u="${esc(x.uid)}" data-id="${esc(x.id)}"><span class="tm">${esc(when)}</span><span class="who">${esc(x.title)}</span><span class="nt">Event · ${esc(nm(x.uid))}</span>${x.note?`<span class="nt">${esc(x.note)}</span>`:''}</button>`}
+function shiftDoc(u,patch){const cur=S.shifts[u]||{};return{list:patch.list??(cur.list||[]),events:patch.events??(cur.events||[])}}
 function hoursIn(u,days){const set=new Set(days.map(isoDate));return allShifts().filter(x=>x.uid===u&&set.has(x.date)).reduce((a,x)=>a+shiftHours(x),0)}
-function isLive(x){const now=new Date();return x.date===isoDate(now)&&mins(x.start)<=now.getHours()*60+now.getMinutes()&&mins(x.end)>now.getHours()*60+now.getMinutes()}
+function isLive(x){const now=new Date();if(x.tz){try{const p=zonedParts(now,x.tz);return x.date===p.date&&mins(x.start)<=p.mins&&mins(x.end)>p.mins}catch{}}return x.date===isoDate(now)&&mins(x.start)<=now.getHours()*60+now.getMinutes()&&mins(x.end)>now.getHours()*60+now.getMinutes()}
 function monthInfo(off){const n=new Date();const first=new Date(n.getFullYear(),n.getMonth()+off,1,12);const last=new Date(first.getFullYear(),first.getMonth()+1,0,12);const s=weekStart(first);const days=[];const d=new Date(s);while(d<=last||days.length%7){days.push(new Date(d));d.setDate(d.getDate()+1)}return{first,last,days,inMonth:[...Array(last.getDate())].map((_,i)=>new Date(first.getFullYear(),first.getMonth(),i+1,12))}}
 function monthGrid(){
   const{first,days}=monthInfo(S.monthOff),today=isoDate(new Date()),mo=first.getMonth();
   const all=allShifts().filter(x=>prof(x.uid));
-  const cells=days.map(d=>{const k=isoDate(d),list=all.filter(x=>x.date===k).sort((a,b)=>mins(a.start)-mins(b.start)),out=d.getMonth()!==mo;
-    return`<div class="mc ${out?'out':''} ${k===today?'today':''} ${list.length?'':'emptyday'}"><div class="mdh"><span class="dn">${d.getDate()}</span><span class="mwd">${d.toLocaleDateString('en-GB',{weekday:'short'})}</span>${list.length?`<span class="mt">${fmtH(list.reduce((a,x)=>a+shiftHours(x),0))}h</span>`:''}${k>=today?`<button class="madd" data-act="addShift" data-d="${k}" aria-label="Add shift on ${esc(d.toLocaleDateString('en-GB',{day:'numeric',month:'long'}))}">+</button>`:''}</div>
-    ${list.map(x=>`<button class="msh ${x.uid===S.uid?'mine':''} ${isLive(x)?'live':''}" data-act="shift" data-u="${esc(x.uid)}" data-id="${esc(x.id)}" title="${esc(nm(x.uid))} ${esc(x.start)}–${esc(x.end)}${x.note?' · '+esc(x.note):''}"><b>${esc(x.start)}</b> ${esc(nm(x.uid).split(' ')[0])}</button>`).join('')}</div>`}).join('');
+  const cells=days.map(d=>{const k=isoDate(d),list=all.filter(x=>x.date===k).sort((a,b)=>mins(a.start)-mins(b.start)),ev=eventsOn(k),out=d.getMonth()!==mo;
+    return`<div class="mc ${out?'out':''} ${k===today?'today':''} ${list.length||ev.length?'':'emptyday'}"><div class="mdh"><span class="dn">${d.getDate()}</span><span class="mwd">${d.toLocaleDateString('en-GB',{weekday:'short'})}</span>${list.length?`<span class="mt">${fmtH(list.reduce((a,x)=>a+shiftHours(x),0))}h</span>`:''}${k>=today?`<button class="madd" data-act="addShift" data-d="${k}" aria-label="Add shift on ${esc(d.toLocaleDateString('en-GB',{day:'numeric',month:'long'}))}">+</button>`:''}<button class="madd" data-act="addEvent" data-d="${k}" aria-label="Add event on ${esc(d.toLocaleDateString('en-GB',{day:'numeric',month:'long'}))}" title="Add event">✦</button></div>
+    ${ev.map(x=>eventBtn(x,true)).join('')}
+    ${list.map(x=>`<button class="msh ${x.uid===S.uid?'mine':''} ${isLive(x)?'live':''}" data-act="shift" data-u="${esc(x.uid)}" data-id="${esc(x.id)}" title="${esc(nm(x.uid))} ${esc(shiftClock(x))}${x.note?' · '+esc(x.note):''}"><b>${esc(x.start)}</b>${x.tzName?` ${esc(x.tzName)}`:''} ${esc(nm(x.uid).split(' ')[0])}</button>`).join('')}</div>`}).join('');
   return`<div class="mgrid"><div class="mhd">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span>${w}</span>`).join('')}</div><div class="mbody">${cells}</div></div>`;
 }
 function shiftsView(){
@@ -853,15 +898,16 @@ function shiftsView(){
   const myH=hoursIn(S.uid,days),pct=Math.min(100,myH/SHIFT_TARGET*100);
   const range=`${days[0].toLocaleDateString('en-GB',{day:'numeric',month:'short'})} to ${days[6].toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`;
   const live=allShifts().filter(x=>isLive(x)&&prof(x.uid));
-  const cols=days.map((d,i)=>{const k=keys[i];const list=sh.filter(x=>x.date===k).sort((a,b)=>mins(a.start)-mins(b.start));const tot=list.reduce((a,x)=>a+shiftHours(x),0);
+  const cols=days.map((d,i)=>{const k=keys[i];const list=sh.filter(x=>x.date===k).sort((a,b)=>mins(a.start)-mins(b.start));const ev=eventsOn(k);const tot=list.reduce((a,x)=>a+shiftHours(x),0);
     return`<div class="day ${k===today?'today':''}"><div class="dh"><b>${d.toLocaleDateString('en-GB',{weekday:'short'})}</b> ${d.getDate()} ${d.toLocaleDateString('en-GB',{month:'short'})}<span>${list.length?fmtH(tot)+'h':''}</span></div>
-    ${list.map(x=>`<button class="sh ${x.uid===S.uid?'mine':''} ${isLive(x)?'live':''}" data-act="shift" data-u="${esc(x.uid)}" data-id="${esc(x.id)}"><span class="tm">${esc(x.start)}–${esc(x.end)}</span><span class="who">${av(x.uid)}${esc(nm(x.uid))}</span>${x.note?`<span class="nt">${esc(x.note)}</span>`:''}${x.clockOut?'<span class="lv2">Clocked out ✓</span>':x.clockIn?'<span class="lv2" style="color:var(--gold)">Clocked in</span>':isLive(x)?'<span class="lv2">On shift now</span>':''}</button>`).join('')||'<div class="none">No shifts</div>'}
-    ${k>=today?`<button class="addday" data-act="addShift" data-d="${k}" aria-label="Add shift on ${esc(d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}">+ Add</button>`:''}</div>`}).join('');
+    ${ev.map(x=>eventBtn(x)).join('')}
+    ${list.map(x=>`<button class="sh ${x.uid===S.uid?'mine':''} ${isLive(x)?'live':''}" data-act="shift" data-u="${esc(x.uid)}" data-id="${esc(x.id)}"><span class="tm">${esc(shiftClock(x))}</span><span class="who">${av(x.uid)}${esc(nm(x.uid))}</span>${x.note?`<span class="nt">${esc(x.note)}</span>`:''}${x.clockOut?'<span class="lv2">Clocked out ✓</span>':x.clockIn?'<span class="lv2" style="color:var(--gold)">Clocked in</span>':isLive(x)?'<span class="lv2">On shift now</span>':''}</button>`).join('')||(ev.length?'':'<div class="none">No shifts</div>')}
+    ${k>=today?`<button class="addday" data-act="addShift" data-d="${k}" aria-label="Add shift on ${esc(d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}">+ Shift</button>`:''}<button class="addday" data-act="addEvent" data-d="${k}" aria-label="Add event on ${esc(d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}">+ Event</button></div>`}).join('');
   const team=Object.keys(S.profiles).map(u=>({u,h:hoursIn(u,isM?mi.inMonth:days)})).sort((a,b)=>b.h-a.h);
-  return`<div class="head"><div><h1>Shift schedule</h1><p>Book your shifts so everyone can see who’s working when. Every intern books at least ${SHIFT_TARGET} hours a week.</p></div><button class="btn p" data-act="addShift">Add a shift</button></div>
+  return`<div class="head"><div><h1>Shift schedule</h1><p>Book your shifts so everyone can see who’s working when. Add an event for a meeting, broadcast or tournament. Events stay on the calendar and don’t count toward shift hours. Times are saved in your local time zone.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="addEvent">Add an event</button><button class="btn p" data-act="addShift">Add a shift</button></div></div>
   ${clockCard()}
   <div class="shtop"><div class="panel myh"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b>Your hours this week</b><span class="disp" style="font-size:26px">${fmtH(hoursIn(S.uid,weekDays(0)))}<small class="meta"> / ${SHIFT_TARGET}h</small></span></div><div class="xp" style="margin-top:10px;background:#1c0524;box-shadow:inset 0 0 0 1px #3a1046"><b style="width:${Math.min(100,hoursIn(S.uid,weekDays(0))/SHIFT_TARGET*100)}%;background:${hoursIn(S.uid,weekDays(0))>=SHIFT_TARGET?'var(--ok)':'var(--mag)'};box-shadow:none"></b></div><p class="meta" style="margin-top:8px">${hoursIn(S.uid,weekDays(0))>=SHIFT_TARGET?'Target hit for this week. Nice.':`${fmtH(SHIFT_TARGET-hoursIn(S.uid,weekDays(0)))} more hours to book this week.`}</p></div>
-  <div class="panel myh"><b>On shift now</b><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${live.length?live.map(x=>`<span class="tag all" style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)">${av(x.uid)}${esc(nm(x.uid))} until ${esc(x.end)}</span>`).join(''):'<span class="meta">Nobody right now</span>'}</div></div></div>
+  <div class="panel myh"><b>On shift now</b><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${live.length?live.map(x=>`<span class="tag all" style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)">${av(x.uid)}${esc(nm(x.uid))} until ${esc(x.end)}${x.tzName?` ${esc(x.tzName)}`:''}</span>`).join(''):'<span class="meta">Nobody right now</span>'}</div></div></div>
   <div class="wknav"><div class="seg"><button class="${isM?'':'on'}" data-act="shview" data-v="week">Week</button><button class="${isM?'on':''}" data-act="shview" data-v="month">Month</button></div>${isM?`<button class="btn s" data-act="mo" data-v="-1" aria-label="Previous month">←</button><button class="btn s" data-act="mo" data-v="1" aria-label="Next month">→</button><b>${mLabel}</b>${S.monthOff?'<button class="btn g s" data-act="mo" data-v="0">Today</button>':''}`:`<button class="btn s" data-act="wk" data-v="-1" aria-label="Previous week">←</button><button class="btn s" data-act="wk" data-v="1" aria-label="Next week">→</button><b>${S.weekOff===0?'This week':S.weekOff===1?'Next week':S.weekOff===-1?'Last week':'Week of'} · ${range}</b>${S.weekOff?'<button class="btn g s" data-act="wk" data-v="0">Today</button>':''}`}</div>
   ${isM?monthGrid():`<div class="week">${cols}</div>`}
   <div class="sec"><h2>Team hours · ${isM?mLabel:S.weekOff===0?'this week':range}</h2></div>
@@ -870,20 +916,20 @@ function shiftsView(){
 
 /* ---------- clock in/out ---------- */
 const SHIFT_EFFORT=3;
-const shiftStartMs=x=>parseISO(x.date).setHours(0,0,0,0)+mins(x.start)*60000;
-const shiftEndMs=x=>parseISO(x.date).setHours(0,0,0,0)+mins(x.end)*60000;
+const shiftStartMs=x=>{if(x.tz){try{return zonedToMs(x.date,x.start,x.tz)}catch{}}return parseISO(x.date).setHours(0,0,0,0)+mins(x.start)*60000};
+const shiftEndMs=x=>{if(x.tz){try{return zonedToMs(x.date,x.end,x.tz)}catch{}}return parseISO(x.date).setHours(0,0,0,0)+mins(x.end)*60000};
 const myShifts=()=>(S.shifts[S.uid]?.list||[]);
 const activeShift=()=>myShifts().find(x=>x.clockIn&&!x.clockOut);
 function clockable(){const now=Date.now();return myShifts().filter(x=>!x.clockIn&&shiftEndMs(x)>now-6*3600000&&shiftStartMs(x)<now+3*3600000).sort((a,b)=>Math.abs(shiftStartMs(a)-now)-Math.abs(shiftStartMs(b)-now))}
 const fmtClock=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-const shiftLabel=x=>`${parseISO(x.date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}, ${x.start}–${x.end}`;
+const shiftLabel=x=>`${parseISO(x.date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}, ${shiftClock(x)}`;
 function clockCard(){
   const a=activeShift();
   if(a){const mn=Math.max(0,Math.round((Date.now()-a.clockIn)/60000));return`<div class="panel clock on"><div><b>Clocked in</b><div class="meta">${esc(shiftLabel(a))} · since ${fmtClock(a.clockIn)} (${Math.floor(mn/60)}h ${mn%60}m)</div></div><button class="btn p clk" data-act="clockOut">Clock out</button></div>`}
   const c=clockable();
   return`<div class="panel clock"><div><b>Not clocked in</b><div class="meta">${c.length?`Next: ${esc(shiftLabel(c[0]))}. Clocking out earns +${SHIFT_EFFORT} Effort.`:'No shift to clock into right now. Book one first.'}</div></div><button class="btn p clk" data-act="clockIn" ${c.length?'':'disabled'}>Clock in</button></div>`;
 }
-async function saveMyShifts(list,ok){return w(()=>S.db.doc('shifts/'+S.uid).set({list}),ok)}
+async function saveMyShifts(list,ok){return w(()=>S.db.doc('shifts/'+S.uid).set(shiftDoc(S.uid,{list})),ok)}
 /* ---------- notifications ---------- */
 function notifs(){
   const out=[],now=Date.now(),u=S.uid;
@@ -928,6 +974,8 @@ async function writeSanctions(u,list,ok){
 function resizeImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=256,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);res(c.toDataURL('image/jpeg',.82))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 
 /* ---------- actions ---------- */
+function beginWrite(e){if(S.writing)return false;S.writing=true;if(e&&'disabled'in e){e.disabled=true;if(!e.dataset.label)e.dataset.label=e.textContent;e.textContent='Submitting…'}return true}
+function endWrite(e){S.writing=false;if(e&&'disabled'in e&&S.modal){e.disabled=false;if(e.dataset.label)e.textContent=e.dataset.label}}
 const A={
   go:e=>{location.hash=e.dataset.v},
   enter:()=>{S.folio=null;S.certUrl='';S.certFor=null;$('#home').hidden=true;if(location.hash!=='#board')location.hash='board';else render();scrollTo(0,0)},
@@ -982,10 +1030,15 @@ const A={
       return}
     if(c.uid!==S.uid)return;
     await w(()=>S.db.doc('claims/'+c.id).delete(),'Bounty dropped')},
-  async saveSubmit(){const id=S.modal.id,c=S.claims[id];if(!c||!onClaim(c,S.uid)){toast('That’s not your task',true);return}if(await w(()=>S.db.doc('claims/'+id).update({status:'submitted',note:$('#f_note').value.trim(),submittedAt:Date.now(),feedback:''}),c.team?'Submitted for the team':'Submitted for review'))closeModal()},
-  async saveLog(){const title=$('#f_title').value.trim();if(!title){toast('Say what you did',true);return}const desc=$('#f_desc').value.trim(),note=$('#f_note').value.trim(),boost=$('#f_boost').value;
+  async saveSubmit(e){if(!beginWrite(e))return;try{const id=S.modal.id,c=S.claims[id];if(!c||!onClaim(c,S.uid)){toast('That’s not your task',true);return}if(await w(()=>S.db.doc('claims/'+id).update({status:'submitted',note:$('#f_note').value.trim(),submittedAt:Date.now(),feedback:''}),c.team?'Submitted for the team':'Submitted for review'))closeModal()}finally{endWrite(e)}},
+  async saveLog(e){if(!beginWrite(e))return;try{const title=$('#f_title').value.trim();if(!title){toast('Say what you did',true);return}const desc=$('#f_desc').value.trim(),note=$('#f_note').value.trim(),boost=$('#f_boost').value;
     let ref;if(!await w(async()=>{ref=await S.db.collection('tasks').add({kind:'log',title,desc,boost,points:zero(),depts:[],createdBy:S.uid,createdAt:Date.now()})}))return;
-    if(await w(()=>S.db.collection('claims').add({taskId:ref.id,uid:S.uid,status:'submitted',note,at:Date.now(),submittedAt:Date.now()}),'Logged and sent for scoring'))closeModal()},
+    if(await w(()=>S.db.collection('claims').add({taskId:ref.id,uid:S.uid,status:'submitted',note,at:Date.now(),submittedAt:Date.now()}),'Logged and sent for scoring'))closeModal()}finally{endWrite(e)}},
+  async withdraw(e){const c=S.claims[e.dataset.id];if(!c||!onClaim(c,S.uid)||c.status!=='submitted')return;if(e.dataset.sure!=='1'){e.dataset.sure='1';e.textContent='Tap again to withdraw';return}
+    e.disabled=true;const t=S.tasks[c.taskId];
+    if(c.team){if(!await w(()=>S.db.doc('claims/'+c.id).update({status:'claimed'}),'Submission withdrawn. The team can submit it again.'))e.disabled=false;return}
+    if(t?.kind==='log'&&t.createdBy===S.uid){const others=Object.values(S.claims).some(x=>x.taskId===t.id&&x.id!==c.id);if(!await w(()=>S.db.doc('claims/'+c.id).delete())){e.disabled=false;return}if(!others)await w(()=>S.db.doc('tasks/'+t.id).delete(),'Task withdrawn');else toast('Submission withdrawn');return}
+    if(!await w(()=>S.db.doc('claims/'+c.id).delete(),'Submission withdrawn'))e.disabled=false},
   async approve(){const m=S.modal,c=S.claims[m.id],t=S.tasks[c.taskId],pts=readPts(),boost=$('#f_boost').value,mult=boost?BOOST_X:1;
     const who=c.team?('each of '+claimMembers(c).map(nm).join(', ')):nm(c.uid);
     if(!await w(()=>S.db.doc('claims/'+m.id).update({status:'approved',awarded:pts,mult,reviewedAt:Date.now(),awardedBy:S.uid,awardedAt:Date.now(),feedback:$('#f_fb').value.trim()}),`Awarded ${sum(pts)} points (+${fmt(xpFor(pts,mult))} EXP${mult>1?', x'+mult+' boost':''}) to ${who}`))return;
@@ -1007,6 +1060,7 @@ const A={
   wk:e=>{const v=+e.dataset.v;S.weekOff=v===0?0:S.weekOff+v;render()},
   addShift:e=>openModal({type:'shift',date:e.dataset.d}),
   shift:e=>openModal({type:'shift',u:e.dataset.u,id:e.dataset.id}),
+  stampShift(e){const now=new Date(),t=pad(now.getHours())+':'+pad(now.getMinutes()),start=e.dataset.v!=='end';const input=$(start?'#f_ss':'#f_se');if(!input)return;const date=$('#f_sd');if(date&&(start||!date.value))date.value=isoDate(now);input.value=t;if(S.modal)S.modal.useLocalTz=true;const tz=tzInfo(now);const note=$('#tznote');const uk=tz.zone==='Europe/London'?'':ukClock(now);if(note)note.textContent=`Times now use ${tz.short} (${tz.zone}), your local time zone.${uk?` UK time now: ${uk}.`:''}`;const ls=$('label[for=f_ss]'),le=$('label[for=f_se]');if(ls)ls.textContent=`Start (${tz.short})`;if(le)le.textContent=`End (${tz.short})`},
   async saveShift(){const m=S.modal,date=$('#f_sd').value,start=$('#f_ss').value,end=$('#f_se').value,note=$('#f_sn').value.trim(),rep=!m.id&&$('#f_srep').checked;
     if(!date||!start||!end){toast('Add a date, start and end time',true);return}
     if(mins(end)<=mins(start)){toast('End time must be after the start time',true);return}
@@ -1015,11 +1069,26 @@ const A={
     let list=[...(S.shifts[S.uid]?.list||[])];if(m.id)list=list.filter(x=>x.id!==m.id);
     const clash=dates.find(d=>list.some(x=>x.date===d&&mins(x.start)<mins(end)&&mins(start)<mins(x.end)));
     if(clash){toast(`That overlaps another of your shifts on ${parseISO(clash).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`,true);return}
-    const base=Date.now().toString(36);dates.forEach((d,i)=>list.push({id:m.id&&i===0?m.id:'s'+base+i,date:d,start,end,note,at:Date.now()}));
+    const prev=m.id?(S.shifts[S.uid]?.list||[]).find(y=>y.id===m.id):null;const local=tzInfo();const zone=!prev?.tz||m.useLocalTz?local:{zone:prev.tz,short:prev.tzName||local.short};
+    const base=Date.now().toString(36);dates.forEach((d,i)=>list.push({id:m.id&&i===0?m.id:'s'+base+i,date:d,start,end,note,at:Date.now(),tz:zone.zone,tzName:zone.short}));
     const cutoff=new Date();cutoff.setDate(cutoff.getDate()-120);const cut=isoDate(cutoff);list=list.filter(x=>x.date>=cut).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
-    if(await w(()=>S.db.doc('shifts/'+S.uid).set({list}),m.id?'Shift updated':rep?'Shifts added for 5 weeks':'Shift added'))closeModal()},
+    if(await w(()=>S.db.doc('shifts/'+S.uid).set(shiftDoc(S.uid,{list})),m.id?'Shift updated':rep?'Shifts added for 5 weeks':'Shift added'))closeModal()},
   async delShift(e){const m=S.modal,u=m.u||S.uid;if(e.dataset.sure!=='1'){e.dataset.sure='1';e.textContent='Tap again to delete';return}
-    const list=(S.shifts[u]?.list||[]).filter(x=>x.id!==m.id);if(await w(()=>S.db.doc('shifts/'+u).set({list}),'Shift removed'))closeModal()},
+    const list=(S.shifts[u]?.list||[]).filter(x=>x.id!==m.id);if(await w(()=>S.db.doc('shifts/'+u).set(shiftDoc(u,{list})),'Shift removed'))closeModal()},
+  addEvent:e=>openModal({type:'event',date:e.dataset.d}),
+  event:e=>openModal({type:'event',u:e.dataset.u,id:e.dataset.id}),
+  async saveEvent(){const m=S.modal,u=m.u||S.uid;if(u!==S.uid&&!isAdmin())return;const title=$('#f_et').value.trim(),date=$('#f_sd').value,allDay=!!$('#f_ead')?.checked,start=$('#f_ss').value,end=$('#f_se').value,note=$('#f_sn').value.trim(),rep=!m.id&&$('#f_srep')?.checked;
+    if(!title){toast('Give the event a title',true);return}
+    if(!date){toast('Add a date',true);return}
+    if(!allDay){if(!start||!end){toast('Add a start and end, or mark it all day',true);return}if(mins(end)<=mins(start)){toast('End time must be after the start time',true);return}if(mins(end)-mins(start)>18*60){toast('Events can be up to 18 hours, or mark it all day',true);return}}
+    const dates=[date];if(rep)for(let i=1;i<=4;i++){const d=parseISO(date);d.setDate(d.getDate()+7*i);dates.push(isoDate(d))}
+    const prev=m.id?(S.shifts[u]?.events||[]).find(y=>y.id===m.id):null;const local=tzInfo();const zone=!prev?.tz||m.useLocalTz?local:{zone:prev.tz,short:prev.tzName||local.short};
+    let events=[...(S.shifts[u]?.events||[])];if(m.id)events=events.filter(x=>x.id!==m.id);
+    const base=Date.now().toString(36);dates.forEach((d,i)=>{const item={id:m.id&&i===0?m.id:'e'+base+i,title,date:d,allDay:!!allDay,start:allDay?'':start,end:allDay?'':end,note,at:Date.now()};if(!allDay){item.tz=zone.zone;item.tzName=zone.short}events.push(item)});
+    const cutoff=new Date();cutoff.setDate(cutoff.getDate()-120);const cut=isoDate(cutoff);events=events.filter(x=>x.date>=cut).sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||'')));
+    if(await w(()=>S.db.doc('shifts/'+u).set(shiftDoc(u,{events})),m.id?'Event updated':rep?'Events added for 5 weeks':'Event added'))closeModal()},
+  async delEvent(e){const m=S.modal,u=m.u||S.uid;if(u!==S.uid&&!isAdmin())return;if(e.dataset.sure!=='1'){e.dataset.sure='1';e.textContent='Tap again to delete';return}
+    const events=(S.shifts[u]?.events||[]).filter(x=>x.id!==m.id);if(await w(()=>S.db.doc('shifts/'+u).set(shiftDoc(u,{events})),'Event removed'))closeModal()},
   editJoin:()=>openModal({type:'join'}),
   async saveJoin(){const applyUrl=$('#f_ju').value.trim();if(applyUrl&&!/^https?:\/\//i.test(applyUrl)){toast('The link must start with https://',true);return}
     if(await w(()=>S.db.doc('public/join').set({applyUrl,contact:$('#f_jc').value.trim(),message:$('#f_jm').value.trim()}),'Join page saved'))closeModal()},
