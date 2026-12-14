@@ -253,11 +253,12 @@ input[type=time]{width:100%;background:var(--bg);border:1px solid var(--line);bo
 /* modal */
 .box{position:relative}
 .box h2:first-of-type{padding-right:44px}
-.mx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:24px;line-height:1;display:grid;place-items:center}
+.mx{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:24px;line-height:1;display:grid;place-items:center}
 .mx:hover{border-color:var(--mag)}
 .mod{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
 .mod[hidden]{display:none}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:22px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:hidden;padding:0}
+.boxin{overflow:auto;padding:22px;max-height:calc(100dvh - 32px)}
 .box h2{margin-bottom:6px}.box .sub{color:var(--mute);margin-bottom:16px}
 label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 input[type=text],input[type=url],input[type=date],input[type=number],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;min-height:44px}
@@ -650,8 +651,8 @@ function admin(){
 }
 
 /* ---------- modals ---------- */
-function openModal(m){S.modal=m;const b=$('#box');b.innerHTML=(m.first?'':'<button class="mx" data-act="close" aria-label="Close">&times;</button>')+modalHTML(m);$('#mod').hidden=false;refreshModal();setTimeout(()=>b.querySelector('input,textarea')?.focus(),30)}
-function closeModal(force){if(!force&&S.modal?.first&&!prof(S.uid))return;S.modal=null;$('#mod').hidden=true;$('#box').innerHTML=''}
+function openModal(m){S.modal=m;const b=$('#box');b.innerHTML='<button class="mx" type="button" data-act="close" aria-label="Close">&times;</button><div class="boxin">'+modalHTML(m)+'</div>';$('#mod').hidden=false;refreshModal();setTimeout(()=>b.querySelector('input,textarea')?.focus(),30)}
+function closeModal(force){const leavingSetup=!force&&S.modal?.first&&!prof(S.uid);S.modal=null;$('#mod').hidden=true;$('#box').innerHTML='';if(leavingSetup){if(location.hash!=='#home')location.hash='home';else{$('#home').hidden=false;render()}}}
 const pinputs=(p={})=>`<div class="pgrid">${AREAS.map(([k,l])=>`<div><label for="p_${k}">${l}</label><input type="number" id="p_${k}" min="0" max="50" step="1" value="${+p[k]||0}" inputmode="numeric"></div>`).join('')}</div>`;
 const readPts=()=>Object.fromEntries(AREAS.map(([k])=>[k,Math.max(0,Math.min(50,Math.round(+$('#p_'+k).value||0)))]));
 function modalHTML(m){
@@ -663,7 +664,7 @@ function modalHTML(m){
    <label class="f" for="f_dc">Discord username</label><input type="text" id="f_dc" maxlength="37" value="${esc(p.discord||'')}" placeholder="e.g. samcarter" autocomplete="off" autocapitalize="off" spellcheck="false">
    <label class="f" for="f_bio">Bio</label><textarea id="f_bio" maxlength="400" placeholder="What you do, what games you play, what you want from the programme">${esc(p.bio||'')}</textarea>
    <div class="acts">${m.first?'':'<button class="btn g" data-act="signOut" style="margin-right:auto">Sign out</button><button class="btn g" data-act="close">Cancel</button>'}<button class="btn p" data-act="saveProfile">${m.first?'Create profile':'Save'}</button></div>`;
-  if(m.type==='bounty'){const t=m.id?S.tasks[m.id]:{};m.depts=m.depts||[...(t.depts||[])];return`<h2>${m.id?'Edit bounty':'Post a bounty'}</h2><p class="sub">Bounties can be taken by anyone, or only by interns in the departments you pick.</p>
+  if(m.type==='bounty'){const t=m.id?S.tasks[m.id]:{};m.depts=m.depts||[...(t.depts||[])];return`<h2>${m.id?'Edit bounty':'Post a bounty'}</h2><p class="sub">Bounties can be taken by anyone, or only by interns in the departments you pick.${m.id?'':' Approved interns who can take it get an email when you post.'}</p>
    <label class="f" for="f_title">Title</label><input type="text" id="f_title" maxlength="90" value="${esc(t.title||'')}" placeholder="e.g. Cut 3 shorts from Friday’s Marvel Rivals broadcast">
    <label class="f" for="f_desc">Brief</label><textarea id="f_desc" maxlength="1500" placeholder="What needs doing, where to deliver it, what good looks like">${esc(t.desc||'')}</textarea>
    <label class="f">Points awarded</label>${pinputs(t.points)}
@@ -785,7 +786,7 @@ How the portal works:
 - Departments are assigned by admins and an intern can be in more than one. Profiles (picture, name, role, bio) are edited from Profile. Anyone can leave supportive comments on tasks with the Support button. The Interns tab ranks everyone by EXP.
 - Sanctions: admins can deduct EXP as a sanction (for example inactivity or no shifts booked, a missed weekly meeting, poor performance on a task or a missed deadline). It lowers total EXP and can lower level and grade. The intern sees each sanction, its reason and amount in the Sanctions log at the bottom of their Profile, and gets a notification. Only that intern and admins can see it. Kola cannot remove or change sanctions; to dispute one, use Send to an admin.
 - Clock in and out: on the Shifts tab an intern taps Clock in, picks the shift they're starting (the closest one is pre-selected), and taps Clock out when they finish. Clocking out automatically awards 3 Effort points (80 EXP). They can only clock into a booked shift.
-- Notifications: the bell in the top bar shows a red count for new notifications: work approved or sent back, replies to help requests, a shift starting within 3 hours, a shift that has started without clocking in, a finished shift still clocked in, and a missed clock-in. Notifications only appear in the portal, not by email.
+- Notifications: the bell in the top bar shows a red count for new notifications: work approved or sent back, replies to help requests, a shift starting within 3 hours, a shift that has started without clocking in, a finished shift still clocked in, and a missed clock-in. Those alerts stay inside the portal. A newly posted bounty is also emailed to approved interns who can take it.
 - Shifts tab: a team calendar where interns add their shift times (date, start, end, what they'll work on) in their own time zone. The zone is shown next to the times. Start shift and End shift fill in the current time on their device. They can edit or delete their own shifts, and can repeat a shift weekly. Every intern books at least 10 hours of shifts a week. Everyone can see who is on shift and each person's weekly hours. Anyone can also add an event (a meeting, broadcast or tournament). Events show on the same calendar, in the time zone they were saved in, and do not count as shift hours or clock-in.
 - Weekly interns meeting is Tuesdays at 9pm UK time.
 - Portfolio: from Profile, Portfolio opens a summary with level, grade, EXP, tasks, shift hours, skill bars, highlights, badges and shoutouts. Copy LinkedIn summary copies a paragraph. Download certificate saves a branded image. On a phone the image is shown on the page so it can be saved with a long press. Admins can open any intern’s portfolio from their profile.
@@ -965,6 +966,21 @@ function sanctionLog(u,own){
   <p class="meta" style="margin:-6px 0 12px">Only ${own?'you':'this intern'} and admins can see this log.</p>
   ${list.length?`<div class="list">${list.map(x=>`<div class="row sanc"><span class="sx">−${fmt(x.exp)} EXP</span><div class="grow"><div class="t">${esc(x.cat)}</div><div class="note" style="margin-top:6px">${esc(x.reason)}</div><div class="meta" style="margin-top:6px">${new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} · by ${esc(nm(x.by))}</div></div>${ad?`<button class="x" data-act="unsanction" data-u="${esc(u)}" data-id="${esc(x.id)}">Remove</button>`:''}</div>`).join('')}</div>`:'<div class="empty">No sanctions. Keep it that way.</div>'}`;
 }
+async function mailNewBounty(id){
+  if(!id||(window.PORTAL_CONFIG?.dataBackend||'supabase')!=='supabase')return;
+  try{
+    const token=await window.Clerk?.session?.getToken();
+    if(!token)return;
+    const r=await fetch('/api/bounty-mail',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id})});
+    const j=await r.json().catch(()=>({}));
+    if(j.unconfigured){toast('Bounty is up. Add the Gmail app password on Vercel before these emails can send.',true);return}
+    if(!r.ok){toast(j.error||'Bounty is up, but the email could not be sent.',true);return}
+    if(j.already)return;
+    const n=+j.sent||0;
+    if(!n){toast(j.skipped?'Bounty is up. No email address on file for anyone who can take it.':'Bounty is up. No one to email for this bounty.');return}
+    toast(j.failed?`Bounty posted. Emailed ${n} ${n===1?'person':'people'}. ${j.failed} could not be sent.`:`Bounty posted. Emailed ${n} ${n===1?'person':'people'}.`);
+  }catch{toast('Bounty is up, but the email could not be sent.',true)}
+}
 async function writeSanctions(u,list,ok){
   const penalty=list.reduce((a,x)=>a+(+x.exp||0),0);const mem={...(S.members[u]||{})};delete mem.id;
   if(!await w(()=>S.db.doc('sanctions/'+u).set({list})))return false;
@@ -1010,7 +1026,9 @@ const A={
     const existing=m.id?S.tasks[m.id]:null;const locked=!!(existing&&claimsOf(existing.id).length);
     const team=locked?!!existing.team:!!$('#f_team')?.checked;
     const data={kind:'bounty',title,desc:$('#f_desc').value.trim(),points:readPts(),depts:m.depts,slots:Math.max(1,Math.min(30,+$('#f_slots').value||1)),due:$('#f_due').value||'',boost:$('#f_boost').value,team};
-    const ok=m.id?await w(()=>S.db.doc('tasks/'+m.id).update(data),'Bounty updated'):await w(()=>S.db.collection('tasks').add({...data,createdBy:S.uid,createdAt:Date.now(),closed:false}),'Bounty posted');if(ok)closeModal()},
+    if(m.id){if(await w(()=>S.db.doc('tasks/'+m.id).update(data),'Bounty updated'))closeModal();return}
+    let ref;if(!await w(async()=>{ref=await S.db.collection('tasks').add({...data,createdBy:S.uid,createdAt:Date.now(),closed:false})}))return;
+    closeModal();toast('Bounty posted');mailNewBounty(ref&&ref.id)},
   async closeBounty(e){const t=S.tasks[e.dataset.id];await w(()=>S.db.doc('tasks/'+t.id).update({closed:!t.closed}),t.closed?'Bounty reopened':'Bounty closed')},
   async take(e){const t=S.tasks[e.dataset.id];if(!t||t.team)return;const cs=claimsOf(t.id);if(cs.some(c=>c.uid===S.uid))return;if(cs.length>=(+t.slots||1)){toast('All slots are taken',true);return}
     e.disabled=true;if(await w(()=>S.db.collection('claims').add({taskId:t.id,uid:S.uid,status:'claimed',at:Date.now()}),'Bounty taken. Find it in Profile.'));else e.disabled=false},
