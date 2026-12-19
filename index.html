@@ -98,6 +98,8 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 .tg{border:1px solid var(--line);background:none;border-radius:6px;padding:4px 9px;font-size:12.5px;font-weight:600;margin:2px;color:var(--mute);min-height:32px}
 .tg.on{color:#fff}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.setupcall{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;border-color:#3a1046;background:linear-gradient(135deg,#1c0524,var(--panel))}
+.setupcall p{margin-top:4px;max-width:62ch}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:18px;align-items:start}
 .scroll{overflow-x:auto}
 .lv{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(180deg,#ffd75e,#e9a400);color:#1a1200;font:700 13px "Chakra Petch",sans-serif;border-radius:7px;padding:2px 8px;white-space:nowrap;box-shadow:0 0 0 1px #ffde7a inset}
@@ -160,8 +162,8 @@ input[type=time]{width:100%;background:var(--bg);border:1px solid var(--line);bo
 .mc.out{background:#0c0c0f}.mc.out .dn{color:#4a4a55}
 .mc.today{box-shadow:inset 0 0 0 2px var(--mag)}
 .mdh{display:flex;align-items:center;gap:6px;font-size:13px}.dn{font-weight:700}.mwd{display:none;color:var(--mute)}.mt{color:var(--mute);font-size:12px}
-.madd{margin-left:auto;width:26px;height:26px;border-radius:7px;border:1px dashed var(--line);background:none;color:var(--mute);font-size:16px;line-height:1;opacity:0;transition:opacity .15s}
-.mc:hover .madd,.madd:focus-visible{opacity:1}
+.madd{margin-left:auto;width:26px;height:26px;border-radius:7px;border:1px dashed var(--line);background:none;color:var(--mute);font-size:16px;line-height:1;opacity:.72;transition:opacity .15s}
+.mc:hover .madd,.madd:focus-visible{opacity:1;color:var(--ink);border-color:var(--mag)}
 .msh{display:block;width:100%;text-align:left;font-size:12px;background:var(--panel2);border:0;border-left:3px solid #5b5b66;border-radius:6px;padding:3px 6px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msh.mine{border-left-color:var(--mag);background:#1c0524}.msh.ev{border-left-color:var(--gold);background:#221a05}.msh.live{box-shadow:inset 0 0 0 1px var(--ok)}
 @media(hover:none){.madd{opacity:1}}
@@ -251,14 +253,18 @@ input[type=time]{width:100%;background:var(--bg);border:1px solid var(--line);bo
 .gr.gA,.gr.gB{background:var(--mag);color:#fff}.gr.gS,.gr.gSS{background:linear-gradient(135deg,#cc00ff,#ffc83d);color:#fff;box-shadow:0 0 14px rgba(204,0,255,.5)}
 .gr.none{background:none;color:var(--mute);border:1px dashed var(--line);font:600 13px Inter}
 /* modal */
-.box{position:relative}
-.box h2:first-of-type{padding-right:44px}
-.mx{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:24px;line-height:1;display:grid;place-items:center}
-.mx:hover{border-color:var(--mag)}
-.mod{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
+html.modal-open,html.modal-open body{overflow:hidden}
+.mod{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 12px 12px;overscroll-behavior:none}
 .mod[hidden]{display:none}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:hidden;padding:0}
-.boxin{overflow:auto;padding:22px;max-height:calc(100dvh - 32px)}
+.box{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;width:min(640px,100%);max-height:calc(100dvh - 20px);overflow:hidden;padding:0}
+html[style*="--vvh"] .box{max-height:calc(var(--vvh) - 20px)}
+.mhead{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 8px 0;flex:none;background:var(--panel);position:sticky;top:0;z-index:2}
+.mx{flex:none;width:44px;min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:28px;line-height:1;display:grid;place-items:center}
+.mx:hover{border-color:var(--mag);color:#fff}
+.boxin{overflow:auto;padding:4px 22px 22px;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+.titlebtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.titlebtn:hover{color:var(--mag2)}
+@media(min-width:760px){.mod{align-items:center;padding:16px}}
 .box h2{margin-bottom:6px}.box .sub{color:var(--mute);margin-bottom:16px}
 label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 input[type=text],input[type=url],input[type=date],input[type=number],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;min-height:44px}
@@ -266,6 +272,8 @@ textarea{min-height:96px;resize:vertical}
 select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;min-height:44px}
 .boost{font-size:12.5px;font-weight:700;color:#1a1200;background:linear-gradient(180deg,#ffd75e,#e9a400);border-radius:6px;padding:2px 8px;white-space:nowrap}
 .card.bounty.bx{border-color:#6b5310}.card.bounty.bx::after{background:radial-gradient(circle,rgba(255,200,61,.25),transparent 70%)}
+.badm{display:flex;gap:8px;flex-wrap:wrap}
+.foot .btn,.badm .btn{flex:none}
 .pgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .pgrid label{font-size:12.5px;color:var(--mute);display:block;margin-bottom:4px;text-align:center}
 .pgrid input{text-align:center;padding:10px 4px}
@@ -342,14 +350,20 @@ const DCOL=['#cc00ff','#ff5cd6','#8f6bff','#5cd2ff','#7dffb2','#ffcf5c','#ffffff
 const QUICK=['Great work!','Let’s go!','You’ve got this','Huge effort','Love this'];
 const S={db:null,user:null,uid:null,owner:false,profiles:{},members:{},tasks:{},claims:{},comments:{},shoutouts:{},iotw:{weeks:{}},admins:[],depts:[],presets:[],ready:new Set(),seenLevel:undefined,sanctions:{},shView:'month',monthOff:0,readonly:false,join:{},shifts:{},weekOff:0,help:{},chat:[],kbusy:false,kctl:null,sample:null,slow:false,filter:null,pfilter:'all',viewing:null,folio:null,certUrl:'',certFor:null,modal:null};
 const $=s=>document.querySelector(s);
+function fitViewport(){const h=window.visualViewport?.height||window.innerHeight;if(h<120)return;document.documentElement.style.setProperty('--vvh',Math.round(h)+'px')}
+fitViewport();
+addEventListener('resize',fitViewport);
+window.visualViewport?.addEventListener('resize',fitViewport);
+window.visualViewport?.addEventListener('scroll',fitViewport);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const zero=()=>Object.fromEntries(AREAS.map(([k])=>[k,0]));
 const sum=p=>AREAS.reduce((a,[k])=>a+(+p?.[k]||0),0);
 const ago=t=>{if(!t)return'';const d=(Date.now()-t)/1e3;if(d<60)return'just now';if(d<3600)return Math.floor(d/60)+'m ago';if(d<86400)return Math.floor(d/3600)+'h ago';return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 const fdate=s=>s?new Date(s+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
 const XP_BASE=50,XP_PER=10,MAXL=100;
-const BOOST_X=5,BOOSTS=[['production','Production'],['camera','Camera operator observation'],['tournament','Leading a tournament project'],['sponsor','Securing a sponsor']];
+const BOOST_X=5,BOOSTS=[['production','Production'],['camera','Camera operator observation'],['tournament','Leading a tournament project'],['sponsor','Securing a sponsor'],['zenith',"Zenith's Request"]];
 const boostName=k=>BOOSTS.find(b=>b[0]===k)?.[1]||'';
+const boostPhrase=()=>{const n=BOOSTS.map(([,l],i)=>i&&l!=="Zenith's Request"?l.charAt(0).toLowerCase()+l.slice(1):l);return n.length<2?(n[0]||''):n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
 const xpFor=(p,m=1)=>(XP_BASE+XP_PER*sum(p))*m;
 const multOf=(t,c)=>c&&c.mult!=null?+c.mult:(t?.boost?BOOST_X:1);
 const boostTag=k=>k?`<span class="boost" title="${esc(boostName(k))}: x${BOOST_X} EXP">x${BOOST_X} EXP · ${esc(boostName(k))}</span>`:'';
@@ -374,7 +388,12 @@ const av=(u,cls='')=>{const p=prof(u);return p?.avatar?`<img class="av ${cls}" s
 const dtags=ids=>ids?.length?ids.map(id=>{const d=dept(id);return d?`<span class="tag" style="color:${esc(d.color)};border-color:${esc(d.color)}55">${esc(d.name)}</span>`:''}).join(''):'<span class="tag all">Open to everyone</span>';
 const ptchips=p=>{const c=AREAS.filter(([k])=>+p?.[k]).map(([k,l])=>`<span class="pt">${l} <b>+${+p[k]}</b></span>`).join('');return c||'<span class="pt">Points set on review</span>'};
 const claimsOf=tid=>Object.values(S.claims).filter(c=>c.taskId===tid);
-const commentsOf=tid=>Object.values(S.comments).filter(c=>c.taskId===tid).sort((a,b)=>a.at-b.at);
+const commentsOf=tid=>Object.values(S.comments).filter(c=>c.taskId===tid&&c.kind!=='shoutout').sort((a,b)=>a.at-b.at);
+function publishShoutouts(){
+  const o={...(S.shoutDocs||{})};
+  for(const c of Object.values(S.comments||{}))if(c.kind==='shoutout'&&c.to&&c.text)o[c.id]={id:c.id,from:c.from||c.uid,to:c.to,text:c.text,at:c.at||0,via:'comment'};
+  S.shoutouts=o;
+}
 const claimMembers=c=>!c?[]:c.team?(Array.isArray(c.members)&&c.members.length?[...c.members]:(c.uid?[c.uid]:[])):(c.uid?[c.uid]:[]);
 const onClaim=(c,u)=>claimMembers(c).includes(u);
 const teamClaimOf=tid=>Object.values(S.claims).find(c=>c.taskId===tid&&c.team)||null;
@@ -497,10 +516,11 @@ function draw(){
   renderNav();
   const m=$('#main');
   if(S.ready.size<NREADY){setHTML(m,`<div class="gate"><div><h2>${S.slow?'Still connecting…':'Loading the portal…'}</h2><p>${S.slow?'The portal’s data can’t be reached yet. Check your connection; it will load by itself once it can.':'Fetching bounties and profiles.'}</p></div></div>`);return}
-  if(!prof(S.uid)&&S.modal?.type!=='profile'&&!homeOn()){openModal({type:'profile',first:true})}
+  if(!prof(S.uid)&&!S.deferProfile&&S.modal?.type!=='profile'&&!homeOn()){openModal({type:'profile',first:true})}
   const v=view();
   const html=S.folio&&prof(S.folio)&&(S.folio===S.uid||isAdmin())?portfolioPage(S.folio):v==='board'?board():v==='shifts'?shiftsView():v==='space'?personPage(S.uid,true):v==='people'?(S.viewing&&prof(S.viewing)?personPage(S.viewing,false):people()):v==='review'?review():admin();
-  setHTML(m,html);
+  const banner=S.deferProfile&&!prof(S.uid)&&!homeOn()?`<section class="panel setupcall"><div><b>Your profile isn’t finished</b><p class="meta">Add your name and picture so the team knows who you are. You can do that now, or keep looking around and come back to it.</p></div><button class="btn p" data-act="editProfile">Create profile</button></section>`:'';
+  setHTML(m,banner+html);
   refreshModal();
   checkLevel();
   renderFab();renderKola();renderBell();
@@ -509,15 +529,16 @@ function draw(){
 function board(){
   if(!S.filter)S.filter=isAdmin()?'all':'mine';
   const me=myDepts(S.uid),ad=isAdmin();
-  let ts=Object.values(S.tasks).filter(t=>t.kind==='bounty'&&!t.closed).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if(S.filter==='closed'&&!ad)S.filter='all';
+  let ts=Object.values(S.tasks).filter(t=>t.kind==='bounty'&&(S.filter==='closed'?t.closed:!t.closed)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   const elig=t=>!t.depts?.length||t.depts.some(d=>me.includes(d));
-  if(S.filter==='mine')ts=ts.filter(elig);else if(S.filter==='boost')ts=ts.filter(t=>t.boost);else if(S.filter!=='all')ts=ts.filter(t=>t.depts?.includes(S.filter));
+  if(S.filter==='mine')ts=ts.filter(elig);else if(S.filter==='boost')ts=ts.filter(t=>t.boost);else if(S.filter!=='all'&&S.filter!=='closed')ts=ts.filter(t=>t.depts?.includes(S.filter));
   const closed=Object.values(S.tasks).filter(t=>t.kind==='bounty'&&t.closed).length;
-  const chips=[['mine','Open to me'],['all','All bounties'],['boost','x5 EXP'],...S.depts.map(d=>[d.id,d.name])].map(([k,l])=>`<button class="chip ${S.filter===k?'on':''}" data-act="filter" data-v="${esc(k)}">${esc(l)}</button>`).join('');
-  return`<div class="head"><div><h1>Bounty board</h1><p>Take a bounty, deliver it, and earn points across Creativity, Effort, Organisation, Diligence and Impact.</p></div>${ad?'<button class="btn p" data-act="newBounty">Post a bounty</button>':''}</div>
+  const chips=[['mine','Open to me'],['all','All bounties'],['boost','x5 EXP'],...S.depts.map(d=>[d.id,d.name]),...(ad&&closed?[['closed','Closed']]:[])].map(([k,l])=>`<button class="chip ${S.filter===k?'on':''}" data-act="filter" data-v="${esc(k)}">${esc(l)}</button>`).join('');
+  return`<div class="head"><div><h1>Bounty board</h1><p>Take a bounty, deliver it, and earn points across Creativity, Effort, Organisation, Diligence and Impact.${ad?' Admins can edit or remove a bounty from its card.':''}</p></div>${ad?'<button class="btn p" data-act="newBounty">Post a bounty</button>':''}</div>
   <div class="chips">${chips}</div>
-  ${ts.length?`<div class="grid">${ts.map(bcard).join('')}</div>`:`<div class="empty">${S.filter==='mine'?'No open bounties for your departments right now. Check “All bounties” or log your own task in Profile.':'No bounties here yet.'}${ad?' Post one with the button above.':''}</div>`}
-  ${ad&&closed?`<p class="meta" style="margin-top:18px">${closed} closed ${closed===1?'bounty':'bounties'} hidden. Reopen from a bounty’s detail view in Admin.</p>`:''}`;
+  ${ts.length?`<div class="grid">${ts.map(bcard).join('')}</div>`:`<div class="empty">${S.filter==='mine'?'No open bounties for your departments right now. Check “All bounties” or log your own task in Profile.':S.filter==='closed'?'No closed bounties.':'No bounties here yet.'}${ad&&S.filter!=='closed'?' Post one with the button above.':''}</div>`}
+  ${ad&&closed&&S.filter!=='closed'?`<p class="meta" style="margin-top:18px">${closed} closed ${closed===1?'bounty':'bounties'} hidden. Use the Closed filter to edit, reopen or remove ${closed===1?'it':'them'}.</p>`:''}`;
 }
 function bcard(t){
   const cs=claimsOf(t.id),tc=t.team?teamClaimOf(t.id):null;
@@ -535,10 +556,11 @@ function bcard(t){
   else act=`<button class="btn p s" data-act="take" data-id="${esc(t.id)}">Take bounty</button>`;
   const teamTag=t.team?'<span class="tag" style="color:#7dffb2;border-color:#7dffb255">Team</span>':'';
   return`<article class="card bounty ${t.boost?'bx':''}"><div class="tags">${teamTag}${boostTag(t.boost)}${dtags(t.depts)}</div>
-  <h3>${esc(t.title)}</h3>${t.desc?`<p class="desc">${esc(t.desc)}</p>`:''}
+  <h3><button type="button" class="titlebtn" data-act="task" data-id="${esc(t.id)}">${esc(t.title)}</button></h3>${t.desc?`<p class="desc">${esc(t.desc)}</p>`:''}
   <div class="pts">${ptchips(t.points)}<span class="expchip">+${fmt(xpFor(t.points,t.boost?BOOST_X:1))} EXP${t.team?' each':''}</span></div>
   <div class="meta">${n}/${slots} ${t.team?'on the team':'taken'}${t.due?` · due ${fdate(t.due)}`:''} · ${sum(t.points)} pts</div>
-  <div class="foot"><div style="display:flex;gap:10px;align-items:center"><div class="avs">${faces.slice(0,5).map(id=>av(id)).join('')}</div><button class="btn g s" data-act="task" data-id="${esc(t.id)}">Support${nc?` (${nc})`:''}</button></div>${act}</div></article>`;
+  <div class="foot"><div style="display:flex;gap:10px;align-items:center"><div class="avs">${faces.slice(0,5).map(id=>av(id)).join('')}</div><button class="btn g s" data-act="task" data-id="${esc(t.id)}">Support${nc?` (${nc})`:''}</button></div>${act}</div>
+  ${isAdmin()?`<div class="badm"><button class="btn g s" data-act="editBounty" data-id="${esc(t.id)}">Edit</button>${t.closed?`<button class="btn g s" data-act="closeBounty" data-id="${esc(t.id)}">Reopen</button>`:''}<button class="btn g s" data-act="delBounty" data-id="${esc(t.id)}">Remove</button></div>`:''}</article>`;
 }
 
 function personPage(u,own){
@@ -556,9 +578,9 @@ function personPage(u,own){
   return`${own?'':'<button class="btn g s" data-act="back" style="margin-bottom:14px">← All interns</button>'}
   <section class="hero"><div><div class="who">${own?`<label class="avedit" for="avquick" title="Change profile picture">${av(u,'l')}<span class="avcam">Change photo</span></label>`:av(u,'l')}<div><h1>${esc(p.name||'Unnamed intern')}</h1>${p.role?`<div class="role">${esc(p.role)}</div>`:''}${p.discord?`<div class="dc"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18a19.7 19.7 0 0 0 6 3l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.6 19.6 0 0 0 6-3c.5-5.1-.8-9.6-3.6-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg><span>${esc(p.discord)}</span><button class="x" data-act="copydc" data-v="${esc(p.discord)}" aria-label="Copy Discord username">Copy</button></div>`:own?'<div class="dc none">Add your Discord in Edit profile</div>':''}<div class="tags" style="margin-top:10px">${myDepts(u).length?dtags(myDepts(u)):'<span class="tag all">No department yet</span>'}${(S.admins.includes(u))?'<span class="tag" style="color:#fff;border-color:#fff5">Admin</span>':''}</div></div></div>
   ${p.bio?`<p class="bio">${esc(p.bio)}</p>`:own?'<p class="bio" style="color:var(--mute)">Add a bio so the team knows what you’re about.</p>':''}
-  ${(()=>{const L=levelOf(st.xp);return`<div class="xpbox"><div style="display:flex;gap:10px;align-items:center">${lvBadge(u,true)}${grBadge(u,true)}<span class="meta">${L.level>=MAXL?'Max level reached':`Next: Level ${L.level+1}`}</span></div><div class="xp big" style="margin-top:10px" role="progressbar" aria-valuemin="0" aria-valuemax="${L.next}" aria-valuenow="${L.into}" aria-label="EXP to next level"><b style="width:${L.pct}%"></b></div><div class="xpline"><span><b>${fmt(L.into)}</b> / ${fmt(L.next||L.into)} EXP</span><span>${L.level>=MAXL?'':`${fmt(L.next-L.into)} EXP to go`}</span></div>${(()=>{const ng=nextGrade(L.level);return ng?`<p class="meta" style="margin-top:6px">${gradeOf(L.level)?`Grade ${gradeOf(L.level)}. `:''}Next grade: <b style="color:var(--ink)">${ng[1]}</b> at Level ${ng[0]} (${fmt(Math.max(0,xpToLevel(ng[0])-st.xp))} EXP to go).</p>`:'<p class="meta" style="margin-top:6px">Top grade reached: SS.</p>'})()}${own?'<p class="meta" style="margin-top:6px">Every completed task earns 50 EXP, plus 10 EXP for each point awarded. Production, camera operator observation, leading a tournament project and securing a sponsor earn x5 EXP.</p>':''}</div>`})()}
+  ${(()=>{const L=levelOf(st.xp);return`<div class="xpbox"><div style="display:flex;gap:10px;align-items:center">${lvBadge(u,true)}${grBadge(u,true)}<span class="meta">${L.level>=MAXL?'Max level reached':`Next: Level ${L.level+1}`}</span></div><div class="xp big" style="margin-top:10px" role="progressbar" aria-valuemin="0" aria-valuemax="${L.next}" aria-valuenow="${L.into}" aria-label="EXP to next level"><b style="width:${L.pct}%"></b></div><div class="xpline"><span><b>${fmt(L.into)}</b> / ${fmt(L.next||L.into)} EXP</span><span>${L.level>=MAXL?'':`${fmt(L.next-L.into)} EXP to go`}</span></div>${(()=>{const ng=nextGrade(L.level);return ng?`<p class="meta" style="margin-top:6px">${gradeOf(L.level)?`Grade ${gradeOf(L.level)}. `:''}Next grade: <b style="color:var(--ink)">${ng[1]}</b> at Level ${ng[0]} (${fmt(Math.max(0,xpToLevel(ng[0])-st.xp))} EXP to go).</p>`:'<p class="meta" style="margin-top:6px">Top grade reached: SS.</p>'})()}${own?`<p class="meta" style="margin-top:6px">Every completed task earns 50 EXP, plus 10 EXP for each point awarded. ${esc(boostPhrase())} earn x5 EXP.</p>`:''}</div>`})()}
   <div class="total"><div class="g">${fmt(st.xp)}<small>Total EXP${(own||isAdmin())&&st.penalty?` · after −${fmt(st.penalty)} sanctions`:''}</small></div><div>${st.done}<small>Tasks completed</small></div></div>
-  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">${own?'<button class="btn p" data-act="log">Log a task</button><button class="btn" data-act="editProfile">Edit profile</button>':''}${(own||isAdmin())?`<button class="btn" data-act="folio" data-u="${esc(u)}">Portfolio</button>`:''}</div></div>
+  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">${own?'<button class="btn p" data-act="log">Log a task</button><button class="btn" data-act="editProfile">Edit profile</button>':`<button class="btn p" data-act="shout" data-u="${esc(u)}">Give a shoutout</button>`}${(own||isAdmin())?`<button class="btn" data-act="folio" data-u="${esc(u)}">Portfolio</button>`:''}</div></div>
   ${pent(st,mx)}</section>
   <div class="sec"><h2>Badges</h2></div>
   ${badgeGrid(u)}
@@ -599,10 +621,10 @@ function people(){
   <div class="chips">${chips}</div>
   ${us.length?`<div class="grid">${us.map((u,i)=>{const s=statsFor(u),p=prof(u);return`<div class="card pcard" data-act="person" data-u="${esc(u)}" tabindex="0">
    <div style="display:flex;gap:12px;align-items:center">${av(u)}<div style="flex:1"><h3>${esc(p.name||'Unnamed intern')}</h3>${p.role?`<div class="meta">${esc(p.role)}</div>`:''}</div><div style="text-align:right">${lvBadge(u)} ${grBadge(u)}<div class="meta">#${i+1} · ${s.total} pts</div></div></div>
+   ${u!==S.uid?`<button class="btn g s" data-act="shout" data-u="${esc(u)}">Give a shoutout</button>`:''}
    <div><div class="xp"><b style="width:${levelOf(s.xp).pct}%"></b></div><div class="xpline"><span><b>${fmt(s.xp)}</b> EXP</span><span>Level ${levelOf(s.xp).level}${levelOf(s.xp).level<MAXL?' → '+(levelOf(s.xp).level+1):''}</span></div></div>
    <div class="tags">${myDepts(u).length?dtags(myDepts(u)):''}</div>
-   <div class="bars">${AREAS.map(([k,l])=>`<div class="bar"><span>${l}</span><i><b style="width:${Math.min(100,s[k]/mx*100)}%"></b></i><span>${s[k]}</span></div>`).join('')}</div>
-   ${u!==S.uid?`<button class="btn g s" data-act="shout" data-u="${esc(u)}">Give a shoutout</button>`:''}</div>`}).join('')}</div>`:'<div class="empty">No interns in this department yet.</div>'}`;
+   <div class="bars">${AREAS.map(([k,l])=>`<div class="bar"><span>${l}</span><i><b style="width:${Math.min(100,s[k]/mx*100)}%"></b></i><span>${s[k]}</span></div>`).join('')}</div></div>`}).join('')}</div>`:'<div class="empty">No interns in this department yet.</div>'}`;
 }
 
 function review(){
@@ -646,24 +668,24 @@ function admin(){
   <section class="panel"><div class="sec" style="margin-top:0"><h2>Interns and departments</h2></div>
   ${us.length?`<div class="scroll"><table class="stack"><thead><tr><th>Intern</th><th>Departments</th><th>Role</th></tr></thead><tbody>${us.map(u=>{const md=myDepts(u),ad=S.admins.includes(u);return`<tr><td><div style="display:flex;gap:8px;align-items:center">${av(u)}<b>${esc(nm(u))}</b></div></td><td>${S.depts.map(d=>`<button class="tg ${md.includes(d.id)?'on':''}" style="${md.includes(d.id)?`background:${esc(d.color)}33;border-color:${esc(d.color)}`:''}" data-act="toggleDept" data-u="${esc(u)}" data-d="${esc(d.id)}" aria-pressed="${md.includes(d.id)}">${esc(d.name)}</button>`).join('')||'<span class="meta">Add departments first</span>'}</td><td>${S.owner&&u!==S.uid?`<button class="tg ${ad?'on':''}" style="${ad?'background:#cc00ff44;border-color:#cc00ff':''}" data-act="toggleAdmin" data-u="${esc(u)}" aria-pressed="${ad}">${ad?'Admin':'Make admin'}</button>`:`<span class="meta">${u===S.uid&&S.owner?'Owner':ad?'Admin':'Intern'}</span>`}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Interns appear here once they sign in and create a profile.</div>'}
   <div class="sec"><h2>All bounties</h2></div>
-  ${bounties.length?`<div class="list">${bounties.map(t=>{const n=t.team?claimMembers(teamClaimOf(t.id)).length:claimsOf(t.id).length;return`<div class="row" style="padding:10px 12px"><div class="grow"><div class="t">${esc(t.title)}</div><div class="meta">${n}/${+t.slots||1} ${t.team?'on the team':'taken'} · ${sum(t.points)} pts${t.team?' · Team':''}${t.closed?' · Closed':''}</div></div><button class="x" data-act="editBounty" data-id="${esc(t.id)}">Edit</button><button class="x" data-act="closeBounty" data-id="${esc(t.id)}">${t.closed?'Reopen':'Close'}</button></div>`}).join('')}</div>`:'<div class="empty">No bounties posted yet.</div>'}
+  ${bounties.length?`<div class="list">${bounties.map(t=>{const n=t.team?claimMembers(teamClaimOf(t.id)).length:claimsOf(t.id).length;return`<div class="row" style="padding:10px 12px"><div class="grow"><div class="t">${esc(t.title)}</div><div class="meta">${n}/${+t.slots||1} ${t.team?'on the team':'taken'} · ${sum(t.points)} pts${t.team?' · Team':''}${t.closed?' · Closed':''}</div></div><button class="x" data-act="editBounty" data-id="${esc(t.id)}">Edit</button><button class="x" data-act="closeBounty" data-id="${esc(t.id)}">${t.closed?'Reopen':'Close'}</button><button class="x" data-act="delBounty" data-id="${esc(t.id)}">Remove</button></div>`}).join('')}</div>`:'<div class="empty">No bounties posted yet.</div>'}
   </section></div>`;
 }
 
 /* ---------- modals ---------- */
-function openModal(m){S.modal=m;const b=$('#box');b.innerHTML='<button class="mx" type="button" data-act="close" aria-label="Close">&times;</button><div class="boxin">'+modalHTML(m)+'</div>';$('#mod').hidden=false;refreshModal();setTimeout(()=>b.querySelector('input,textarea')?.focus(),30)}
-function closeModal(force){const leavingSetup=!force&&S.modal?.first&&!prof(S.uid);S.modal=null;$('#mod').hidden=true;$('#box').innerHTML='';if(leavingSetup){if(location.hash!=='#home')location.hash='home';else{$('#home').hidden=false;render()}}}
+function openModal(m){S.modal=m;const b=$('#box');b.innerHTML='<div class="mhead"><button class="mx" type="button" data-act="close" aria-label="Close">&times;</button></div><div class="boxin">'+modalHTML(m)+'</div>';$('#mod').hidden=false;document.documentElement.classList.add('modal-open');refreshModal();if(!matchMedia('(pointer: coarse)').matches)setTimeout(()=>b.querySelector('input,textarea,select')?.focus(),30)}
+function closeModal(force){const leavingSetup=!force&&S.modal?.first&&!prof(S.uid);if(leavingSetup)S.deferProfile=true;S.modal=null;$('#mod').hidden=true;$('#box').innerHTML='';document.documentElement.classList.remove('modal-open');if(leavingSetup)render()}
 const pinputs=(p={})=>`<div class="pgrid">${AREAS.map(([k,l])=>`<div><label for="p_${k}">${l}</label><input type="number" id="p_${k}" min="0" max="50" step="1" value="${+p[k]||0}" inputmode="numeric"></div>`).join('')}</div>`;
 const readPts=()=>Object.fromEntries(AREAS.map(([k])=>[k,Math.max(0,Math.min(50,Math.round(+$('#p_'+k).value||0)))]));
 function modalHTML(m){
   const p=prof(S.uid)||{name:window.PORTAL_RUNTIME?.me?.name||'',discord:window.PORTAL_RUNTIME?.me?.discord||''};
-  if(m.type==='profile')return`<h2>${m.first?'Create your profile':'Edit profile'}</h2><p class="sub">${m.first?'Welcome to the INGAGE intern portal. Set up your player card so the team knows who you are.':'Update your picture, name and bio.'}</p>
+  if(m.type==='profile')return`<h2>${m.first?'Create your profile':'Edit profile'}</h2><p class="sub">${m.first?'Welcome to the INGAGE intern portal. Set up your player card so the team knows who you are. You can close this and finish it later.':'Update your picture, name and bio.'}</p>
    <div class="avpick"><span id="avprev">${p.avatar?`<img class="av l" src="${esc(p.avatar)}" alt="">`:'<span class="av l">?</span>'}</span><div><label class="btn" for="avfile">Choose picture</label><input type="file" id="avfile" accept="image/*" hidden><p class="sample">Square crop, resized automatically.</p></div></div>
-   <label class="f" for="f_name">Display name</label><input type="text" id="f_name" maxlength="40" value="${esc(p.name||'')}" placeholder="e.g. Sam Carter">
+   <label class="f" for="f_name">Display name (required)</label><input type="text" id="f_name" maxlength="40" value="${esc(p.name||'')}" placeholder="e.g. Sam Carter" required>
    <label class="f" for="f_role">Focus or role (optional)</label><input type="text" id="f_role" maxlength="50" value="${esc(p.role||'')}" placeholder="e.g. Broadcast and Production">
    <label class="f" for="f_dc">Discord username</label><input type="text" id="f_dc" maxlength="37" value="${esc(p.discord||'')}" placeholder="e.g. samcarter" autocomplete="off" autocapitalize="off" spellcheck="false">
    <label class="f" for="f_bio">Bio</label><textarea id="f_bio" maxlength="400" placeholder="What you do, what games you play, what you want from the programme">${esc(p.bio||'')}</textarea>
-   <div class="acts">${m.first?'':'<button class="btn g" data-act="signOut" style="margin-right:auto">Sign out</button><button class="btn g" data-act="close">Cancel</button>'}<button class="btn p" data-act="saveProfile">${m.first?'Create profile':'Save'}</button></div>`;
+   <div class="acts"><button class="btn g" data-act="signOut" style="margin-right:auto">Sign out</button><button class="btn g" data-act="close">${m.first?'Not now':'Cancel'}</button><button class="btn p" data-act="saveProfile">${m.first?'Create profile':'Save'}</button></div>`;
   if(m.type==='bounty'){const t=m.id?S.tasks[m.id]:{};m.depts=m.depts||[...(t.depts||[])];return`<h2>${m.id?'Edit bounty':'Post a bounty'}</h2><p class="sub">Bounties can be taken by anyone, or only by interns in the departments you pick.${m.id?'':' Approved interns who can take it get an email when you post.'}</p>
    <label class="f" for="f_title">Title</label><input type="text" id="f_title" maxlength="90" value="${esc(t.title||'')}" placeholder="e.g. Cut 3 shorts from Friday’s Marvel Rivals broadcast">
    <label class="f" for="f_desc">Brief</label><textarea id="f_desc" maxlength="1500" placeholder="What needs doing, where to deliver it, what good looks like">${esc(t.desc||'')}</textarea>
@@ -672,11 +694,11 @@ function modalHTML(m){
    <label class="f">Who can take it</label><div id="mdepts"></div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="f" for="f_slots">Interns who can take it</label><input type="number" id="f_slots" min="1" max="30" value="${+t.slots||1}"></div><div><label class="f" for="f_due">Due date (optional)</label><input type="date" id="f_due" value="${esc(t.due||'')}"></div></div>
    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px"><input type="checkbox" id="f_team" ${t.team?'checked':''} ${m.id&&claimsOf(m.id).length?'disabled':''} style="width:20px;height:20px;margin-top:3px"><span><b>Team bounty</b><span class="sample" style="display:block">Interns who can take it is the team size. They share one submission, and each approved member earns the full EXP.</span></span></label>
-   <div class="acts"><button class="btn g" data-act="close">Cancel</button><button class="btn p" data-act="saveBounty">${m.id?'Save':'Post bounty'}</button></div>`}
+   <div class="acts">${m.id?`<button class="btn g" data-act="delBounty" data-id="${esc(m.id)}" style="margin-right:auto">Remove</button>`:''}<button class="btn g" data-act="close">Cancel</button><button class="btn p" data-act="saveBounty">${m.id?'Save':'Post bounty'}</button></div>`}
   if(m.type==='log')return`<h2>Log a task</h2><p class="sub">Record work you did that wasn’t a posted bounty. An admin scores it across the five areas.</p>
    <label class="f" for="f_title">What did you do?</label><input type="text" id="f_title" maxlength="90" placeholder="e.g. Wrote match report for Tekken weekly">
    <label class="f" for="f_desc">Details</label><textarea id="f_desc" maxlength="1500" placeholder="What you did and how long it took"></textarea>
-   <label class="f" for="f_boost">Type of task</label>${boostSelect('')}<p class="sample">Production, camera operator observation, leading a tournament project and securing a sponsor earn x5 EXP once an admin confirms.</p>
+   <label class="f" for="f_boost">Type of task</label>${boostSelect('')}<p class="sample">${esc(boostPhrase())} earn x5 EXP once an admin confirms.</p>
    <label class="f" for="f_note">Link to the work (optional)</label><input type="url" id="f_note" placeholder="https://">
    <div class="acts"><button class="btn g" data-act="close">Cancel</button><button class="btn p" data-act="saveLog">Submit for scoring</button></div>`;
   if(m.type==='submit'){const c=S.claims[m.id],t=S.tasks[c?.taskId]||{};return`<h2>${c?.team?'Submit for the team':'Submit for review'}</h2><p class="sub">${esc(t.title)}</p>${c?.team?'<p class="sample">One submission covers everyone on the team.</p>':''}
@@ -690,8 +712,9 @@ function modalHTML(m){
    <label class="f" for="f_boost">EXP boost</label>${boostSelect(t.boost)}
    <label class="f" for="f_fb">Feedback (optional)</label><input type="text" id="f_fb" maxlength="200" placeholder="Shown to the intern">
    <div class="acts"><button class="btn g" data-act="sendBack">Send back</button><button class="btn p" data-act="approve">Approve and award</button></div>`}
-  if(m.type==='task'){const t=S.tasks[m.id]||{};return`<div class="tags">${t.kind==='log'?`<span class="tag all">Logged by ${esc(nm(t.createdBy))}</span>`:dtags(t.depts)}</div><h2 style="margin-top:10px">${esc(t.title)}</h2>${t.desc?`<p class="note" style="margin-top:10px">${esc(t.desc)}</p>`:''}
+  if(m.type==='task'){const t=S.tasks[m.id]||{};return`<div class="tags">${t.kind==='log'?`<span class="tag all">Logged by ${esc(nm(t.createdBy))}</span>`:`${t.closed?'<span class="tag all">Closed</span>':''}${dtags(t.depts)}`}</div><h2 style="margin-top:10px">${esc(t.title)}</h2>${t.desc?`<p class="note" style="margin-top:10px">${esc(t.desc)}</p>`:''}
    <div id="mtakers" style="margin-top:12px"></div>
+   ${isAdmin()&&t.kind==='bounty'?`<div class="badm" style="margin-top:14px"><button class="btn g s" data-act="editBounty" data-id="${esc(t.id)}">Edit</button><button class="btn g s" data-act="closeBounty" data-id="${esc(t.id)}">${t.closed?'Reopen':'Close'}</button><button class="btn g s" data-act="delBounty" data-id="${esc(t.id)}">Remove</button></div>`:''}
    <div class="sec" style="margin-top:20px"><h3>Support</h3></div><div id="mcomments"></div>
    <div class="quick">${QUICK.map(q=>`<button class="chip" data-act="quick" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
    <label class="f" for="f_cm">Leave a comment of support</label><textarea id="f_cm" maxlength="500" style="min-height:70px"></textarea>
@@ -737,7 +760,9 @@ function modalHTML(m){
    <label class="f" for="f_reply">Your reply</label><textarea id="f_reply" maxlength="1500">${esc(t.reply||'')}</textarea>
    <div class="acts"><button class="btn g" data-act="close">Cancel</button><button class="btn p" data-act="saveReply">Send reply</button></div>`}
   if(m.type==='shout')return`<h2>Give a shoutout</h2><p class="sub">For ${esc(nm(m.u))}. It shows on their profile and in the feed, and they get a notification. Shoutouts don’t give EXP.</p>
+   <div class="quick">${QUICK.map(q=>`<button type="button" class="chip" data-act="quickShout" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
    <label class="f" for="f_shout">What did they do?</label><textarea id="f_shout" maxlength="280" placeholder="Short and specific"></textarea>
+   <p class="sample" id="shcount">0 / 280</p>
    <div class="acts"><button class="btn g" data-act="close">Cancel</button><button class="btn p" data-act="saveShoutout">Send shoutout</button></div>`;
   if(m.type==='iotw'){const us=Object.keys(S.profiles).sort((a,b)=>nm(a).localeCompare(nm(b)));const cur=currentIotw();return`<h2>Change Intern of the Week</h2><p class="sub">This replaces the calculated winner until next Monday. It does not change anyone’s EXP.</p>
    <label class="f" for="f_iotw">Intern</label><select id="f_iotw">${us.map(id=>`<option value="${esc(id)}" ${cur?.uid===id?'selected':''}>${esc(nm(id))}</option>`).join('')}</select>
@@ -776,12 +801,12 @@ function showLevelUp(from,to){
 const KOLA_RULES=`You are Kola, the support agent inside the INGAGE Intern Portal. INGAGE is a UK-based esports ecosystem developer that runs events, broadcasts and the Esports Talent Development Program (ETDP) internship programme (about 10 hours a week for 3 months, remote plus some London events). You help interns use the portal and understand how they progress.
 
 How the portal works:
-- Bounty board: admins post bounty tasks. Some are open to everyone, some only to certain departments. An intern taps Take bounty, does the work, then submits it from Profile with notes or links. Each bounty shows its points and EXP and how many interns can take it.
+- Bounty board: admins post bounty tasks. Some are open to everyone, some only to certain departments. An intern taps Take bounty, does the work, then submits it from Profile with notes or links. Each bounty shows its points and EXP and how many interns can take it. Admins can edit or remove a bounty from its card on the board.
 - Log a task (Profile): interns record work that wasn't a bounty. An admin or Kola's scheduled check scores it later. While it is still awaiting review, the intern can withdraw it from their Profile.
 - Points: every task is scored across five areas: Creativity, Effort, Organisation, Diligence and Impact. Total points are INGAGE Qualification Points (IQPs), which decide the certificate grade at the end (E, D, C, B, A, S, SS).
 - EXP and levels: each approved task gives 50 EXP plus 10 EXP per point. Levels go from 1 to 100. Level 1 to 2 needs 100 EXP and each level after needs 25 more than the one before. A gold bar shows progress and a Level up message appears when they rank up.
 - Grades: an intern's grade comes from their level. E at Level 15, D at 30, C at 45, B at 60, A at 75, S at 90, SS at 100. Below Level 15 there is no grade yet. Total EXP needed to reach a level is the sum of every level before it (Level 15 = 3,675 EXP, Level 30 = 13,050, Level 45 = 28,050, Level 60 = 48,675, Level 75 = 74,925, Level 90 = 106,800, Level 100 = 131,175).
-- x5 EXP: tasks about production, observing as a camera operator, leading a tournament project or securing a sponsor earn five times the EXP once an admin confirms the category.
+- x5 EXP: ${boostPhrase()} earn five times the EXP once an admin confirms the category.
 - Review: submitted work is checked by admins, and by Kola's scheduled check every few hours for task types with a known score. New kinds of task wait for Saif. Work can be sent back with feedback; the intern fixes it and submits again.
 - Departments are assigned by admins and an intern can be in more than one. Profiles (picture, name, role, bio) are edited from Profile. Anyone can leave supportive comments on tasks with the Support button. The Interns tab ranks everyone by EXP.
 - Sanctions: admins can deduct EXP as a sanction (for example inactivity or no shifts booked, a missed weekly meeting, poor performance on a task or a missed deadline). It lowers total EXP and can lower level and grade. The intern sees each sanction, its reason and amount in the Sanctions log at the bottom of their Profile, and gets a notification. Only that intern and admins can see it. Kola cannot remove or change sanctions; to dispute one, use Send to an admin.
@@ -1010,26 +1035,32 @@ const A={
   nopen:()=>{const p=$('#npanel');if(!p.hidden){p.hidden=true;return}S.notifSeenShown=S.notifSeen||0;p.hidden=false;renderNotifPanel();S.notifSeen=Date.now();saveState({notifSeen:S.notifSeen});renderBell()},
   nclose:()=>{$('#npanel').hidden=true},
   ngo:e=>{$('#npanel').hidden=true;const v=e.dataset.v;if(v==='kola')A.kopen();else location.hash=v},
-  editProfile:()=>openModal({type:'profile'}),newBounty:()=>openModal({type:'bounty'}),editBounty:e=>openModal({type:'bounty',id:e.dataset.id}),
+  editProfile:()=>openModal({type:'profile',first:!prof(S.uid)}),newBounty:()=>{if(!isAdmin())return;openModal({type:'bounty'})},editBounty:e=>{if(!isAdmin())return;openModal({type:'bounty',id:e.dataset.id})},
   log:()=>openModal({type:'log'}),task:e=>openModal({type:'task',id:e.dataset.id}),
   submit:e=>openModal({type:'submit',id:e.dataset.id}),score:e=>openModal({type:'score',id:e.dataset.id}),
   newDept:()=>openModal({type:'dept'}),editDept:e=>openModal({type:'dept',id:e.dataset.id}),
   mdept:e=>{const v=e.dataset.v,m=S.modal;m.depts=v?(m.depts.includes(v)?m.depts.filter(x=>x!==v):[...m.depts,v]):[];refreshModal()},
   mcol:e=>{S.modal.color=e.dataset.v;refreshModal()},
   quick:e=>{const t=$('#f_cm');t.value=(t.value?t.value+' ':'')+e.dataset.v;t.focus()},
-  async saveProfile(){const name=$('#f_name').value.trim();if(!name){toast('Add a display name',true);return}
-    const p=prof(S.uid)||{joined:Date.now()};const discord=$('#f_dc').value.trim().replace(/^@/,'');if(discord&&!/^[A-Za-z0-9_.#]{2,37}$/.test(discord)){toast('Discord usernames use letters, numbers, dots and underscores',true);return}
-    const data={...p,name,role:$('#f_role').value.trim(),discord,bio:$('#f_bio').value.trim()};if(S.modal.avatar)data.avatar=S.modal.avatar;delete data.id;
-    try{await S.db.doc('profiles/'+S.uid).set(data)}catch(e){if(e?.code==='invalid_argument'&&!p.name){S.readonly=true;closeModal(true);render();return}toast(e?.message||'Something went wrong. Try again.',true);return}
-    toast('Profile saved');{S.modal.first=false;closeModal();if(view()==='board'&&!p.name)location.hash='space'}},
-  async saveBounty(){const title=$('#f_title').value.trim();if(!title){toast('Give the bounty a title',true);return}const m=S.modal;
+  quickShout:e=>{const t=$('#f_shout');if(!t)return;t.value=((t.value?t.value.trim()+' ':'')+e.dataset.v).slice(0,280);t.dispatchEvent(new Event('input',{bubbles:true}));t.focus()},
+  async saveProfile(e){const name=$('#f_name').value.trim();if(!name){toast('Add a display name',true);$('#f_name')?.focus();return}
+    const p=prof(S.uid)||{joined:Date.now()};const discord=$('#f_dc').value.trim().replace(/^@/,'');if(discord&&!/^[A-Za-z0-9_.#]{2,37}$/.test(discord)){toast('Discord usernames use letters, numbers, dots and underscores',true);$('#f_dc')?.focus();return}
+    if(!beginWrite(e))return;
+    const data={...p,name,role:$('#f_role').value.trim(),discord,bio:$('#f_bio').value.trim()};if(S.modal?.avatar)data.avatar=S.modal.avatar;delete data.id;
+    try{await S.db.doc('profiles/'+S.uid).set(data)}catch(err){endWrite(e);if(err?.code==='invalid_argument'&&!p.name){S.readonly=true;closeModal(true);render();return}toast(err?.message||'Something went wrong. Try again.',true);return}
+    S.profiles[S.uid]={...data,id:S.uid};S.deferProfile=false;if(S.modal)S.modal.first=false;toast('Profile saved');closeModal();if(view()==='board'&&!p.name)location.hash='space';else render();endWrite(e)},
+  async saveBounty(){if(!isAdmin())return;const title=$('#f_title').value.trim();if(!title){toast('Give the bounty a title',true);return}const m=S.modal;
     const existing=m.id?S.tasks[m.id]:null;const locked=!!(existing&&claimsOf(existing.id).length);
     const team=locked?!!existing.team:!!$('#f_team')?.checked;
     const data={kind:'bounty',title,desc:$('#f_desc').value.trim(),points:readPts(),depts:m.depts,slots:Math.max(1,Math.min(30,+$('#f_slots').value||1)),due:$('#f_due').value||'',boost:$('#f_boost').value,team};
     if(m.id){if(await w(()=>S.db.doc('tasks/'+m.id).update(data),'Bounty updated'))closeModal();return}
     let ref;if(!await w(async()=>{ref=await S.db.collection('tasks').add({...data,createdBy:S.uid,createdAt:Date.now(),closed:false})}))return;
     closeModal();toast('Bounty posted');mailNewBounty(ref&&ref.id)},
-  async closeBounty(e){const t=S.tasks[e.dataset.id];await w(()=>S.db.doc('tasks/'+t.id).update({closed:!t.closed}),t.closed?'Bounty reopened':'Bounty closed')},
+  async closeBounty(e){if(!isAdmin())return;const t=S.tasks[e.dataset.id];if(!t||t.kind!=='bounty')return;if(await w(()=>S.db.doc('tasks/'+t.id).update({closed:!t.closed}),t.closed?'Bounty reopened':'Bounty closed')&&S.modal?.type==='task')closeModal()},
+  async delBounty(e){if(!isAdmin())return;const id=e.dataset.id,t=S.tasks[id];if(!t||t.kind!=='bounty')return;
+    if(e.dataset.sure!=='1'){e.dataset.sure='1';e.textContent='Tap again to remove';return}
+    const claims=Object.values(S.claims).filter(c=>c.taskId===id),comments=Object.values(S.comments).filter(c=>c.taskId===id);
+    if(await w(async()=>{for(const c of claims)await S.db.doc('claims/'+c.id).delete();for(const c of comments)await S.db.doc('comments/'+c.id).delete();await S.db.doc('tasks/'+id).delete()},'Bounty removed')&&S.modal)closeModal()},
   async take(e){const t=S.tasks[e.dataset.id];if(!t||t.team)return;const cs=claimsOf(t.id);if(cs.some(c=>c.uid===S.uid))return;if(cs.length>=(+t.slots||1)){toast('All slots are taken',true);return}
     e.disabled=true;if(await w(()=>S.db.collection('claims').add({taskId:t.id,uid:S.uid,status:'claimed',at:Date.now()}),'Bounty taken. Find it in Profile.'));else e.disabled=false},
   async joinTeam(e){const t=S.tasks[e.dataset.id];if(!t?.team)return;
@@ -1143,8 +1174,8 @@ const A={
   folio:e=>{const u=e.dataset.u||S.uid;if(u!==S.uid&&!isAdmin())return;S.folio=u;S.certFor=null;S.certUrl='';render();scrollTo(0,0)},
   folioBack:()=>{S.folio=null;S.certUrl='';S.certFor=null;render();scrollTo(0,0)},
   shout:e=>{const u=e.dataset.u;if(!u||u===S.uid)return;openModal({type:'shout',u})},
-  async saveShoutout(){const to=S.modal?.u,text=($('#f_shout').value||'').trim();if(!to||to===S.uid){toast('Pick someone else',true);return}if(text.length<2){toast('Write a shoutout',true);return}if(await w(()=>S.db.collection('shoutouts').add({from:S.uid,to,text:text.slice(0,280),at:Date.now()}),'Shoutout sent'))closeModal()},
-  async delShout(e){const s=S.shoutouts[e.dataset.id];if(!s||(s.from!==S.uid&&!isAdmin()))return;if(e.dataset.sure!=='1'){e.dataset.sure='1';e.textContent='Tap again to delete';return}await w(()=>S.db.doc('shoutouts/'+e.dataset.id).delete(),'Shoutout removed')},
+  async saveShoutout(e){const to=S.modal?.u,text=($('#f_shout').value||'').trim();if(!to||to===S.uid){toast('Pick someone else',true);return}if(text.length<2){toast('Write a shoutout',true);$('#f_shout')?.focus();return}if(!beginWrite(e))return;let ref;try{const ok=await w(async()=>{ref=await S.db.collection('comments').add({kind:'shoutout',from:S.uid,uid:S.uid,to,text:text.slice(0,280),at:Date.now()})},'Shoutout sent');if(!ok)return;if(ref){S.comments[ref.id]={kind:'shoutout',from:S.uid,uid:S.uid,to,text:text.slice(0,280),at:Date.now(),id:ref.id};publishShoutouts()}closeModal()}finally{endWrite(e)}},
+  async delShout(e){const id=e.dataset.id,s=S.shoutouts[id];if(!s||(s.from!==S.uid&&!isAdmin()))return;if(e.dataset.sure!=='1'){e.dataset.sure='1';e.textContent='Tap again to delete';return}if(await w(()=>S.db.doc((s.via==='comment'?'comments/':'shoutouts/')+id).delete(),'Shoutout removed')){delete S.comments[id];if(S.shoutDocs)delete S.shoutDocs[id];publishShoutouts();render()}},
   async copyLi(e){const text=linkedinText(e.dataset.u);try{await navigator.clipboard.writeText(text);toast('LinkedIn summary copied')}catch{toast('Couldn’t copy. The summary is on the page to select.',true)}},
   async cert(e){const u=e.dataset.u;if(!u||(u!==S.uid&&!isAdmin()))return;try{if(document.fonts?.ready)await document.fonts.ready}catch{}
     const url=drawCert(u).toDataURL('image/png');const file=(prof(u)?.name||'intern').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')||'intern';
@@ -1154,7 +1185,8 @@ const A={
   async saveIotw(){if(!isAdmin())return;const uid=$('#f_iotw')?.value;if(!uid||!prof(uid)){toast('Pick an intern',true);return}const key=weekKey(new Date());const weeks={...(S.iotw?.weeks||{}),[key]:{uid,by:S.uid,at:Date.now()}};if(await w(()=>S.db.doc('settings/iotw').set({weeks}),`${nm(uid)} is Intern of the Week`))closeModal()},
   async iotwCopy(){const wcur=currentIotw();if(!wcur){toast('No Intern of the Week yet',true);return}const text=`Intern of the Week: ${nm(wcur.uid)} · ${fmt(wcur.xp)} EXP${wcur.sh?`, ${wcur.sh} shoutout${wcur.sh===1?'':'s'}`:''}.`;try{await navigator.clipboard.writeText(text);toast('Copied for Discord')}catch{toast('Couldn’t copy. Select it instead.',true)}}
 };
-document.addEventListener('click',e=>{if(!$('#npanel').hidden&&!e.target.closest('#npanel,#bell'))$('#npanel').hidden=true;const el=e.target.closest('[data-act]');if(el&&A[el.dataset.act]){e.preventDefault();A[el.dataset.act](el)}});
+document.addEventListener('click',e=>{if(e.target.id==='mod'){closeModal();return}if(!$('#npanel').hidden&&!e.target.closest('#npanel,#bell'))$('#npanel').hidden=true;const el=e.target.closest('[data-act]');if(el&&A[el.dataset.act]){e.preventDefault();A[el.dataset.act](el)}});
+document.addEventListener('input',e=>{if(e.target.id!=='f_shout')return;const c=$('#shcount');if(c)c.textContent=e.target.value.length+' / 280'});
 document.addEventListener('keydown',e=>{if(e.target.id==='kin'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.ksend();return}if(e.key==='Enter'&&e.target.classList?.contains('pcard')){e.preventDefault();A.person(e.target);return}if(e.key==='Escape'){if(!$('#npanel').hidden){$('#npanel').hidden=true;return}if(!$('#kola').hidden){A.kclose();return}if(!$('#lvup').hidden)$('#lvup').hidden=true;else if(S.modal)closeModal()}});
 document.addEventListener('change',async e=>{if(e.target.id==='avquick'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';if(f.size>15e6){toast('That image is too big. Pick one under 15 MB.',true);return}
     try{const d=await resizeImg(f);const p={...(prof(S.uid)||{})};delete p.id;await w(()=>S.db.doc('profiles/'+S.uid).set({...p,avatar:d}),'Profile picture updated')}catch{toast('That image couldn’t be read. Try a JPG or PNG.',true)}return}if(e.target.id==='avfile'&&e.target.files[0]){try{const d=await resizeImg(e.target.files[0]);S.modal.avatar=d;$('#avprev').innerHTML=`<img class="av l" src="${d}" alt="">`}catch{toast('That image couldn’t be read. Try a JPG or PNG.',true)}}});
@@ -1175,14 +1207,14 @@ function gate(t,p){$('#main').innerHTML=`<div class="gate"><div><h2>${t}</h2><p>
   const slowT=setTimeout(()=>{S.slow=true;render()},10000);
   const done=k=>{S.ready.add(k);if(S.ready.size>=NREADY)clearTimeout(slowT);render()};
   const fail=err=>{clearTimeout(slowT);if(err?.code!=='revoked')toast('Lost connection to the portal’s data. Reload to retry.',true)};
-  const coll=(n)=>db.collection(n).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]={...d.data(),id:d.id};S[n]=o;if(!s.metadata.fromCache)done(n);else render()},fail);
+  const coll=(n)=>db.collection(n).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]={...d.data(),id:d.id};S[n]=o;if(n==='comments')publishShoutouts();if(!s.metadata.fromCache)done(n);else render()},fail);
   ['profiles','members','tasks','claims','comments','shifts'].forEach(coll);
   const one=(path,key,f)=>db.doc(path).onSnapshot(d=>{S[key]=d.exists?(d.data()[f]||[]):[];if(!d.metadata.fromCache)done(key);else render()},fail);
   one('config/admins','admins','uids');one('settings/departments','depts','list');one('settings/presets','presets','list');
   db.doc('data/users/'+S.uid+'/state').onSnapshot(d=>{if(d.metadata.fromCache&&!d.exists)return;if(d.exists){S.stateDoc={...d.data(),...(S.stateDoc||{})};S.notifSeen=Math.max(S.notifSeen||0,+d.data().notifSeen||0)}const v=d.exists?(+d.data().seenLevel||1):null;if(S.seenLevel===undefined||(v!==null&&v>S.seenLevel))S.seenLevel=v;if(!d.metadata.fromCache)done('state');else render()},()=>{S.seenLevel=null;done('state')});
   setInterval(()=>{renderBell();if(view()==='shifts'&&!S.modal&&!homeOn())render()},60000);
   db.collection('sanctions').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();S.sanctions=o;render()},()=>{});
-  db.collection('shoutouts').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]={...d.data(),id:d.id};S.shoutouts=o;render()},()=>{});
+  db.collection('shoutouts').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]={...d.data(),id:d.id};S.shoutDocs=o;publishShoutouts();render()},()=>{});
   db.doc('settings/iotw').onSnapshot(d=>{S.iotw=d.exists?(d.data()||{weeks:{}}):{weeks:{}};if(!S.iotw.weeks)S.iotw.weeks={};render()},()=>{});
   {db.collection('requests').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();S.requests=o;render()},()=>{});db.doc('config/approved').onSnapshot(d=>{S.approved=d.exists?(d.data().uids||[]):[]},()=>{})}
   loadChat();

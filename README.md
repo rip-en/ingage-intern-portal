@@ -72,7 +72,7 @@ Approved people are listed in `config/approved`, and admins in `config/admins`.
 | `data/users/<uid>/state` | `seenLevel, notifSeen` (private) |
 
 ## Game rules (constants near the top of the script in `index.html`)
-- EXP per approved task: `(50 + 10 x points) x mult`, where mult is 5 for production, camera operator observation, leading a tournament project and securing a sponsor
+- EXP per approved task: `(50 + 10 x points) x mult`, where mult is 5 for production, camera operator observation, leading a tournament project, securing a sponsor and Zenith's Request
 - Next level needs `100 + 25 x (level - 1)` EXP, up to Level 100
 - Grades: E 15, D 30, C 45, B 60, A 75, S 90, SS 100
 - Clocking out of a shift gives +3 Effort; sanctions subtract EXP

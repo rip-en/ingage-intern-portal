@@ -34,6 +34,7 @@ const BOOSTS = {
   camera: 'Camera operator observation',
   tournament: 'Leading a tournament project',
   sponsor: 'Securing a sponsor',
+  zenith: "Zenith's Request",
 };
 
 function decodeJwtPayload(token) {
