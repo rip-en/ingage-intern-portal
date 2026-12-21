@@ -275,6 +275,7 @@
 
   // Supabase Postgres document store via Edge Function (portal-db) that verifies
   // Clerk JWTs and writes portal_docs with service role + path authz.
+  // Live views share one batched sync instead of polling every path every few seconds.
   async function supabaseAdapter() {
     const url = (CFG.supabase && CFG.supabase.url) || '';
     const key = (CFG.supabase && (CFG.supabase.publishableKey || CFG.supabase.anonKey)) || '';
@@ -297,6 +298,34 @@
       '>': (a, b) => a > b, '>=': (a, b) => a >= b, in: (a, b) => b.includes(a), 'not-in': (a, b) => !b.includes(a),
       'array-contains': (a, b) => Array.isArray(a) && a.includes(b),
     };
+    const POLL_MS = 15000;
+    const AVATAR_KEY = 'ingage_portal_avatars';
+    const watches = new Map();
+    const docsCache = new Map();
+    const listsCache = new Map();
+    let avatarCache = {};
+    try { avatarCache = JSON.parse(localStorage.getItem(AVATAR_KEY) || '{}') || {}; } catch { avatarCache = {}; }
+    let watchSeq = 0, pollTimer = 0, bootTimer = 0, syncRev = '', syncing = null, syncQueued = false, failStreak = 0, syncSupported = true;
+
+    const persistAvatars = () => { try { localStorage.setItem(AVATAR_KEY, JSON.stringify(avatarCache)); } catch {} };
+    const rememberAvatar = (uid, avatar, rev) => {
+      if (!uid || !avatar) return;
+      avatarCache[uid] = { avatar, rev: rev || '' };
+    };
+    const withAvatar = (path, data) => {
+      if (!path.startsWith('profiles/') || !data) return data;
+      const uid = segs(path).pop();
+      const cached = avatarCache[uid];
+      if (data.avatar) {
+        rememberAvatar(uid, data.avatar, data.avatarRev);
+        return data;
+      }
+      if (cached?.avatar && (!data.avatarRev || !cached.rev || cached.rev === data.avatarRev)) {
+        if (data.avatarRev) cached.rev = data.avatarRev;
+        return { ...data, avatar: cached.avatar };
+      }
+      return data;
+    };
 
     async function call(body) {
       const token = await window.Clerk.session?.getToken();
@@ -317,48 +346,161 @@
       return json;
     }
 
+    function applyQuery(docs, filters, order, lim) {
+      let next = docs.slice();
+      for (const [f, op, v] of filters) next = next.filter((d) => OPS[op] && OPS[op](d.data()[f], v));
+      if (order) next.sort((x, y) => { const a = x.data()[order[0]], b = y.data()[order[0]]; return (a > b ? 1 : a < b ? -1 : 0) * (order[1] === 'desc' ? -1 : 1); });
+      if (lim) next = next.slice(0, lim);
+      return { docs: next, size: next.length, empty: !next.length, metadata: meta, docChanges: () => [] };
+    }
+
     async function fetchDoc(path) {
       const { row } = await call({ op: 'get', path });
-      return row ? rowSnap(row) : missing(path);
+      if (!row) return missing(path);
+      const data = withAvatar(path, row.data);
+      docsCache.set(path, data);
+      return rowSnap({ path, data });
     }
     async function fetchChildren(path) {
       const { rows } = await call({ op: 'list', path });
-      return (rows || []).sort((a, b) => a.path.localeCompare(b.path)).map(rowSnap);
+      const docs = (rows || []).sort((a, b) => a.path.localeCompare(b.path)).map((row) => {
+        const data = withAvatar(row.path, row.data);
+        docsCache.set(row.path, data);
+        return rowSnap({ path: row.path, data });
+      });
+      listsCache.set(path, docs);
+      return docs;
     }
 
-    function watch(run, next, onErr) {
-      let alive = true, timer = 0, failStreak = 0;
-      const push = () => run().then((s) => {
-        failStreak = 0;
-        if (alive) next(s);
-      }).catch((e) => {
-        failStreak += 1;
-        if (alive && onErr) onErr(e);
-        // Stop hammering the API on persistent auth failures
-        if (failStreak >= 2 && (e?.code === 'invalid_argument' || /401|sign in|jwt|token/i.test(e?.message || ''))) {
-          clearInterval(timer);
-          timer = 0;
+    function snapshotDoc(path) {
+      return docsCache.has(path) ? rowSnap({ path, data: docsCache.get(path) }) : missing(path);
+    }
+    function snapshotList(path, filters, order, lim) {
+      return applyQuery(listsCache.get(path) || [], filters, order, lim);
+    }
+
+    function notifyWatches() {
+      for (const watch of watches.values()) {
+        try {
+          if (watch.kind === 'doc') watch.next(snapshotDoc(watch.path));
+          else watch.next(snapshotList(watch.path, watch.filters, watch.order, watch.lim));
+        } catch (e) {
+          if (watch.onErr) watch.onErr(e);
         }
-      });
-      push();
-      timer = setInterval(push, 4000);
-      return () => { alive = false; clearInterval(timer); };
+      }
+    }
+
+    async function syncLegacy() {
+      const jobs = [];
+      const seenDocs = new Set();
+      const seenLists = new Set();
+      for (const watch of watches.values()) {
+        if (watch.kind === 'doc' && !seenDocs.has(watch.path)) {
+          seenDocs.add(watch.path);
+          jobs.push(fetchDoc(watch.path));
+        }
+        if (watch.kind === 'list' && !seenLists.has(watch.path)) {
+          seenLists.add(watch.path);
+          jobs.push(fetchChildren(watch.path));
+        }
+      }
+      await Promise.all(jobs);
+    }
+
+    async function syncNow() {
+      if (!watches.size) return;
+      if (document.hidden && syncRev) return;
+      if (syncing) { syncQueued = true; return syncing; }
+      syncing = (async () => {
+        try {
+          if (!syncSupported) {
+            await syncLegacy();
+          } else {
+            const gets = [...new Set([...watches.values()].filter((w) => w.kind === 'doc').map((w) => w.path))];
+            const lists = [...new Set([...watches.values()].filter((w) => w.kind === 'list').map((w) => w.path))];
+            const avatarHave = Object.fromEntries(Object.entries(avatarCache).map(([uid, row]) => [uid, row.rev || '']));
+            let json;
+            try {
+              json = await call({ op: 'sync', path: 'config/approved', gets, lists, rev: syncRev, avatarHave });
+            } catch (e) {
+              if (/unknown op|bad path/i.test(e?.message || '')) {
+                syncSupported = false;
+                await syncLegacy();
+                json = null;
+              } else throw e;
+            }
+            if (json && !json.unchanged) {
+              for (const [uid, avatar] of Object.entries(json.avatars || {})) rememberAvatar(uid, avatar, '');
+              for (const [path, data] of Object.entries(json.docs || {})) {
+                if (data == null) docsCache.delete(path);
+                else docsCache.set(path, withAvatar(path, data));
+              }
+              for (const [path, rows] of Object.entries(json.collections || {})) {
+                listsCache.set(path, (rows || []).map((row) => {
+                  const data = withAvatar(row.path, row.data);
+                  docsCache.set(row.path, data);
+                  return rowSnap({ path: row.path, data });
+                }));
+              }
+              persistAvatars();
+              syncRev = json.rev || '';
+            } else if (json?.unchanged) {
+              syncRev = json.rev || syncRev;
+            }
+          }
+          failStreak = 0;
+          notifyWatches();
+        } catch (e) {
+          failStreak += 1;
+          for (const watch of watches.values()) if (watch.onErr) watch.onErr(e);
+          if (failStreak >= 2 && (e?.code === 'invalid_argument' || /401|sign in|jwt|token/i.test(e?.message || ''))) {
+            clearInterval(pollTimer);
+            pollTimer = 0;
+          }
+        } finally {
+          syncing = null;
+          if (syncQueued) { syncQueued = false; syncNow(); }
+        }
+      })();
+      return syncing;
+    }
+
+    function startPolling() {
+      if (pollTimer) return;
+      pollTimer = setInterval(() => { if (!document.hidden) syncNow(); }, POLL_MS);
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+
+    function scheduleSync() {
+      if (bootTimer) return;
+      bootTimer = setTimeout(() => { bootTimer = 0; syncNow(); }, 0);
+    }
+
+    function watch(spec, next, onErr) {
+      const id = ++watchSeq;
+      watches.set(id, { ...spec, next, onErr });
+      startPolling();
+      scheduleSync();
+      return () => { watches.delete(id); };
+    }
+
+    async function afterWrite(path, data) {
+      syncRev = '';
+      if (path.startsWith('profiles/') && data?.avatar) {
+        rememberAvatar(segs(path).pop(), data.avatar, '');
+        persistAvatars();
+      }
+      await syncNow();
     }
 
     function query(path, filters = [], order = null, lim = 0) {
-      const run = async () => {
-        let docs = await fetchChildren(path);
-        for (const [f, op, v] of filters) docs = docs.filter((d) => OPS[op] && OPS[op](d.data()[f], v));
-        if (order) docs.sort((x, y) => { const a = x.data()[order[0]], b = y.data()[order[0]]; return (a > b ? 1 : a < b ? -1 : 0) * (order[1] === 'desc' ? -1 : 1); });
-        if (lim) docs = docs.slice(0, lim);
-        return { docs, size: docs.length, empty: !docs.length, metadata: meta, docChanges: () => [] };
-      };
+      const run = async () => applyQuery(await fetchChildren(path), filters, order, lim);
       return {
         where: (f, op, v) => query(path, [...filters, [f, op, v]], order, lim),
         orderBy: (f, dir) => query(path, filters, [f, dir || 'asc'], lim),
         limit: (n) => query(path, filters, order, n),
         get: () => run(),
-        onSnapshot(next, onErr) { return watch(run, next, onErr); },
+        onSnapshot(next, onErr) { return watch({ kind: 'list', path, filters, order, lim }, next, onErr); },
       };
     }
 
@@ -366,14 +508,16 @@
       return {
         id: segs(path).pop(), path,
         get: () => fetchDoc(path),
-        set: async (d) => { await call({ op: 'set', path, data: clone(d) }); },
+        set: async (d) => { const data = clone(d); await call({ op: 'set', path, data }); await afterWrite(path, data); },
         update: async (d) => {
-          const cur = await fetchDoc(path);
+          const cur = docsCache.has(path) ? snapshotDoc(path) : await fetchDoc(path);
           if (!cur.exists) throw { code: 'invalid_argument', message: 'No document at ' + path };
-          await call({ op: 'update', path, data: clone(d) });
+          const data = clone(d);
+          await call({ op: 'update', path, data });
+          await afterWrite(path, data);
         },
-        delete: async () => { await call({ op: 'delete', path }); },
-        onSnapshot(next, onErr) { return watch(() => fetchDoc(path), next, onErr); },
+        delete: async () => { await call({ op: 'delete', path }); docsCache.delete(path); await afterWrite(path); },
+        onSnapshot(next, onErr) { return watch({ kind: 'doc', path }, next, onErr); },
         collection: (p) => collection(path + '/' + p),
       };
     }
