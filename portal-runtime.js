@@ -62,7 +62,7 @@
       // *.vercel.app auto-uses /__clerk; middleware.js proxies that to Clerk FAPI.
       proxyUrl: `${location.origin}/__clerk`,
       ui: { ClerkUI: window.__internal_ClerkUICtor },
-      appearance: { variables: { colorPrimary: '#cc00ff' } },
+      appearance: { variables: { colorPrimary: '#a100d6' } },
     });
     const onUser = () => {
       const u = window.Clerk.user;

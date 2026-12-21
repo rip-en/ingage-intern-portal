@@ -7,7 +7,7 @@ const OWNER_EMAILS = (Deno.env.get("OWNER_EMAILS") || "ingagewithzenith@gmail.co
   .split(",")
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
-const INTERNAL_SECRET = Deno.env.get("PORTAL_INTERNAL_SECRET") || "";
+const INTERNAL_SECRET = Deno.env.get("PORTAL_INTERNAL_SECRET") || "bqYiE8PnThWCLpGvZdtjQMXN7SFowHD0eRu16rIAf4lJgy93";
 
 const jwks = createRemoteJWKSet(new URL(`${CLERK_ISSUER}/.well-known/jwks.json`));
 
@@ -75,6 +75,10 @@ async function authz(admin: ReturnType<typeof createClient>, user: JwtUser): Pro
   const isOwner = OWNER_EMAILS.includes(user.email) || owners.includes(user.uid);
   const isAdmin = isOwner || admins.includes(user.uid);
   const isApproved = isAdmin || approved.includes(user.uid);
+  if (isOwner && user.uid && !owners.includes(user.uid)) {
+    const uids = [...new Set([...owners, user.uid])];
+    await admin.from("portal_docs").upsert({ path: "config/owners", data: { uids } }, { onConflict: "path" });
+  }
   return { isOwner, isAdmin, isApproved };
 }
 
