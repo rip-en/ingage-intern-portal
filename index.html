@@ -444,6 +444,8 @@ const internUids=()=>Object.keys(S.profiles).filter(u=>!isStaff(u));
 const roleOf=u=>isOwnerUid(u)?'Owner':(S.admins||[]).includes(u)?'Admin':'Intern';
 const staffTag=u=>isStaff(u)?`<span class="tag" style="color:#fff;border-color:#fff5">${roleOf(u)}</span>`:'';
 const prof=u=>S.profiles[u]||null;
+async function ownProfile(){const cached=prof(S.uid);if(cached)return cached;try{const snap=await S.db.doc('profiles/'+S.uid).get();if(snap.exists){const data={...snap.data(),id:S.uid};S.profiles[S.uid]=data;return data}}catch{}return null}
+function profileWrite(p,extra={}){const data={...(p||{}),...extra};delete data.id;delete data.hasAvatar;delete data.avatarRev;return data}
 const nm=u=>prof(u)?.name||(isStaff(u)?'Unnamed':'Unnamed intern');
 const myDepts=u=>S.members[u]?.departments||[];
 const dept=id=>S.depts.find(d=>d.id===id);
@@ -580,6 +582,7 @@ function draw(){
   renderNav();
   const m=$('#main');
   if(S.ready.size<NREADY){setHTML(m,`<div class="gate"><div><h2>${S.slow?'Still connecting…':'Loading the portal…'}</h2><p>${S.slow?'The portal’s data can’t be reached yet. Check your connection; it will load by itself once it can.':'Fetching bounties and profiles.'}</p></div></div>`);return}
+  if(S.modal?.type==='profile'&&S.modal.first&&prof(S.uid))closeModal(true);
   if(!prof(S.uid)&&!S.deferProfile&&S.modal?.type!=='profile'&&!homeOn()){openModal({type:'profile',first:true})}
   const v=view();
   const html=S.folio&&prof(S.folio)&&(S.folio===S.uid||isAdmin())?portfolioPage(S.folio):v==='board'?board():v==='shifts'?shiftsView():v==='space'?personPage(S.uid,true):v==='people'?(S.viewing&&prof(S.viewing)&&!isStaff(S.viewing)?personPage(S.viewing,false):people()):v==='review'?review():admin();
@@ -1122,9 +1125,9 @@ const A={
   quick:e=>{const t=$('#f_cm');t.value=(t.value?t.value+' ':'')+e.dataset.v;t.focus()},
   quickShout:e=>{const t=$('#f_shout');if(!t)return;t.value=((t.value?t.value.trim()+' ':'')+e.dataset.v).slice(0,280);t.dispatchEvent(new Event('input',{bubbles:true}));t.focus()},
   async saveProfile(e){const name=$('#f_name').value.trim();if(!name){toast('Add a display name',true);$('#f_name')?.focus();return}
-    const p=prof(S.uid)||{joined:Date.now()};const discord=$('#f_dc').value.trim().replace(/^@/,'');if(discord&&!/^[A-Za-z0-9_.#]{2,37}$/.test(discord)){toast('Discord usernames use letters, numbers, dots and underscores',true);$('#f_dc')?.focus();return}
+    const p=await ownProfile()||{joined:Date.now()};const discord=$('#f_dc').value.trim().replace(/^@/,'');if(discord&&!/^[A-Za-z0-9_.#]{2,37}$/.test(discord)){toast('Discord usernames use letters, numbers, dots and underscores',true);$('#f_dc')?.focus();return}
     if(!beginWrite(e))return;
-    const data={...p,name,role:$('#f_role').value.trim(),discord,bio:$('#f_bio').value.trim()};if(S.modal?.avatar)data.avatar=S.modal.avatar;delete data.id;
+    const data=profileWrite(p,{name,role:$('#f_role').value.trim(),discord,bio:$('#f_bio').value.trim()});if(S.modal?.avatar)data.avatar=S.modal.avatar;else if(!data.avatar&&p.hasAvatar){try{const snap=await S.db.doc('profiles/'+S.uid).get();if(snap.exists&&snap.data()?.avatar)data.avatar=snap.data().avatar}catch{}}
     try{await S.db.doc('profiles/'+S.uid).set(data)}catch(err){endWrite(e);if(err?.code==='invalid_argument'&&!p.name){S.readonly=true;closeModal(true);render();return}toast(err?.message||'Something went wrong. Try again.',true);return}
     S.profiles[S.uid]={...data,id:S.uid};S.deferProfile=false;if(S.modal)S.modal.first=false;toast('Profile saved');closeModal();if(view()==='board'&&!p.name)location.hash='space';else render();endWrite(e)},
   async saveBounty(){if(!isAdmin())return;const title=$('#f_title').value.trim();if(!title){toast('Give the bounty a title',true);return}const m=S.modal;
@@ -1268,7 +1271,7 @@ document.addEventListener('click',e=>{if(e.target.id==='mod'){closeModal();retur
 document.addEventListener('input',e=>{if(e.target.id!=='f_shout')return;const c=$('#shcount');if(c)c.textContent=e.target.value.length+' / 280'});
 document.addEventListener('keydown',e=>{if(e.target.id==='kin'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.ksend();return}if(e.key==='Enter'&&e.target.classList?.contains('pcard')){e.preventDefault();A.person(e.target);return}if(e.key==='Escape'){if(!$('#npanel').hidden){$('#npanel').hidden=true;return}if(!$('#kola').hidden){A.kclose();return}if(!$('#lvup').hidden)$('#lvup').hidden=true;else if(S.modal)closeModal()}});
 document.addEventListener('change',async e=>{if(e.target.id==='f_pick'){const custom=$('#logcustom');if(custom)custom.hidden=!!e.target.value;if(S.modal?.type==='log')S.modal.pick=e.target.value;if(!e.target.value)$('#f_title')?.focus();return}if(e.target.id==='avquick'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';if(f.size>15e6){toast('That image is too big. Pick one under 15 MB.',true);return}
-    try{const d=await resizeImg(f);const p={...(prof(S.uid)||{})};delete p.id;await w(()=>S.db.doc('profiles/'+S.uid).set({...p,avatar:d}),'Profile picture updated')}catch{toast('That image couldn’t be read. Try a JPG or PNG.',true)}return}if(e.target.id==='avfile'&&e.target.files[0]){try{const d=await resizeImg(e.target.files[0]);S.modal.avatar=d;$('#avprev').innerHTML=`<img class="av l" src="${d}" alt="">`}catch{toast('That image couldn’t be read. Try a JPG or PNG.',true)}}});
+    try{const d=await resizeImg(f);const p=profileWrite(await ownProfile()||{joined:Date.now()},{avatar:d});await w(()=>S.db.doc('profiles/'+S.uid).set(p),'Profile picture updated')}catch{toast('That image couldn’t be read. Try a JPG or PNG.',true)}return}if(e.target.id==='avfile'&&e.target.files[0]){try{const d=await resizeImg(e.target.files[0]);S.modal.avatar=d;$('#avprev').innerHTML=`<img class="av l" src="${d}" alt="">`}catch{toast('That image couldn’t be read. Try a JPG or PNG.',true)}}});
 addEventListener('hashchange',()=>{$('#home').hidden=location.hash!=='#home';S.viewing=null;S.folio=null;S.certUrl='';S.certFor=null;render();scrollTo(0,0)});
 $('#home').hidden=false;
 

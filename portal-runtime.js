@@ -303,9 +303,23 @@
     const watches = new Map();
     const docsCache = new Map();
     const listsCache = new Map();
+    const fetchedDocs = new Set();
     let avatarCache = {};
     try { avatarCache = JSON.parse(localStorage.getItem(AVATAR_KEY) || '{}') || {}; } catch { avatarCache = {}; }
     let watchSeq = 0, pollTimer = 0, bootTimer = 0, syncRev = '', syncing = null, syncQueued = false, failStreak = 0, syncSupported = true;
+
+    const watchesNeedData = () => {
+      for (const watch of watches.values()) {
+        if (watch.kind === 'list' && !listsCache.has(watch.path)) return true;
+        if (watch.kind === 'doc' && !fetchedDocs.has(watch.path)) return true;
+      }
+      return false;
+    };
+    const rememberDoc = (path, data) => {
+      fetchedDocs.add(path);
+      if (data == null) docsCache.delete(path);
+      else docsCache.set(path, data);
+    };
 
     const persistAvatars = () => { try { localStorage.setItem(AVATAR_KEY, JSON.stringify(avatarCache)); } catch {} };
     const rememberAvatar = (uid, avatar, rev) => {
@@ -356,16 +370,16 @@
 
     async function fetchDoc(path) {
       const { row } = await call({ op: 'get', path });
-      if (!row) return missing(path);
+      if (!row) { rememberDoc(path, null); return missing(path); }
       const data = withAvatar(path, row.data);
-      docsCache.set(path, data);
+      rememberDoc(path, data);
       return rowSnap({ path, data });
     }
     async function fetchChildren(path) {
       const { rows } = await call({ op: 'list', path });
       const docs = (rows || []).sort((a, b) => a.path.localeCompare(b.path)).map((row) => {
         const data = withAvatar(row.path, row.data);
-        docsCache.set(row.path, data);
+        rememberDoc(row.path, data);
         return rowSnap({ path: row.path, data });
       });
       listsCache.set(path, docs);
@@ -421,7 +435,7 @@
             const avatarHave = Object.fromEntries(Object.entries(avatarCache).map(([uid, row]) => [uid, row.rev || '']));
             let json;
             try {
-              json = await call({ op: 'sync', path: 'config/approved', gets, lists, rev: syncRev, avatarHave });
+              json = await call({ op: 'sync', path: 'config/approved', gets, lists, rev: watchesNeedData() ? '' : syncRev, avatarHave });
             } catch (e) {
               if (/unknown op|bad path/i.test(e?.message || '')) {
                 syncSupported = false;
@@ -432,13 +446,12 @@
             if (json && !json.unchanged) {
               for (const [uid, avatar] of Object.entries(json.avatars || {})) rememberAvatar(uid, avatar, '');
               for (const [path, data] of Object.entries(json.docs || {})) {
-                if (data == null) docsCache.delete(path);
-                else docsCache.set(path, withAvatar(path, data));
+                rememberDoc(path, data == null ? null : withAvatar(path, data));
               }
               for (const [path, rows] of Object.entries(json.collections || {})) {
                 listsCache.set(path, (rows || []).map((row) => {
                   const data = withAvatar(row.path, row.data);
-                  docsCache.set(row.path, data);
+                  rememberDoc(row.path, data);
                   return rowSnap({ path: row.path, data });
                 }));
               }
@@ -446,6 +459,7 @@
               syncRev = json.rev || '';
             } else if (json?.unchanged) {
               syncRev = json.rev || syncRev;
+              if (watchesNeedData()) { syncRev = ''; syncQueued = true; }
             }
           }
           failStreak = 0;
@@ -516,7 +530,7 @@
           await call({ op: 'update', path, data });
           await afterWrite(path, data);
         },
-        delete: async () => { await call({ op: 'delete', path }); docsCache.delete(path); await afterWrite(path); },
+        delete: async () => { await call({ op: 'delete', path }); rememberDoc(path, null); await afterWrite(path); },
         onSnapshot(next, onErr) { return watch({ kind: 'doc', path }, next, onErr); },
         collection: (p) => collection(path + '/' + p),
       };
